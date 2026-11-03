@@ -29,7 +29,7 @@
       --magenta:#FF3ED2;
       --teal:   #0CC4BA;
 
-      /* DSS colour code (G8, functionalities/plots/palette.py): the same in every theme */
+      /* DSS colour code (G8, dashboards/plots/palette.py): the same in every theme */
       --better:   #0072B2;
       --worse:    #D55E00;
       --neutral:  #8C8C8C;
@@ -582,10 +582,6 @@
         <div>
           <h1>DSS Prototype</h1>
           
-          <nav class="row">
-            <button type="button" class="danger demo-off" disabled title="Not available in the demo">Logout</button>
-          </nav>
-          
         </div>
 
         <div class="flex">
@@ -604,7 +600,7 @@
 <div class="card">
   <h2>SMILE DSS: interactive demo</h2>
   <p class="small">This is a static demo of the SMILE decision support system. Every page was produced by the real DSS code, run on <strong>synthetic data</strong>: the three participants below and the cohort they are compared with are invented. Pick a participant to see their data summary and all the dashboards. Login, country selection, downloads and anything that needs a server are not part of the demo.</p>
-  
+  <div class="row"><a class="button button--nav" href="index.html">← Back to country selection</a></div>
   
 
   
@@ -612,53 +608,53 @@
     
       <div class="participant is-demo">
         <div class="participant__head">
-          <strong>Lena Demo</strong> <span class="rb rb--demo" title="Demo participant: adequate data and not used to build the models, so every dashboard is available and their results show how the models do on someone new"><span class="rb__demo"><svg class="rb-spark" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .5 7.3 4.7 11.5 6 7.3 7.3 6 11.5 4.7 7.3.5 6 4.7 4.7Z"/></svg>Demo</span><span class="rb__data"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Adequate data</span></span>
+          <strong>Darcy Demo</strong> <span class="rb rb--demo" title="Demo participant: adequate data and not used to build the models, so every dashboard is available and their results show how the models do on someone new"><span class="rb__demo"><svg class="rb-spark" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .5 7.3 4.7 11.5 6 7.3 7.3 6 11.5 4.7 7.3.5 6 4.7 4.7Z"/></svg>Demo</span><span class="rb__data"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Adequate data</span></span>
         </div>
-        <div class="participant__id">UserID 6edaa47b-9eae-8b36-6199-9437deb38676</div><div class="participant__aka">Germany · Mood improves over the six weeks; completed the whole game.</div>
+        <div class="participant__id">UserID 6edaa47b-9eae-8b36-6199-9437deb38676</div><div class="participant__aka">Italy · Often anxious and unsure of himself with people he does not know well; at ease with close ones.</div>
         
         <div class="seq-badges">
           
-            <a class="seq-badge" href="lena-demo/summary.html"
+            <a class="seq-badge" href="darcy-demo/summary.html"
                title="Open sequence 3">
               <b>Sequence 3 →</b>
               <span>ESM days 42 · game all 5 modules · diary 6</span>
-      </a>
-    
-  </div>
+            </a>
+          
+        </div>
       </div>
     
       <div class="participant is-demo">
         <div class="participant__head">
-          <strong>Marco Demo</strong> <span class="rb rb--demo" title="Demo participant: adequate data and not used to build the models, so every dashboard is available and their results show how the models do on someone new"><span class="rb__demo"><svg class="rb-spark" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .5 7.3 4.7 11.5 6 7.3 7.3 6 11.5 4.7 7.3.5 6 4.7 4.7Z"/></svg>Demo</span><span class="rb__data"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Adequate data</span></span>
+          <strong>Victor Demo</strong> <span class="rb rb--demo" title="Demo participant: adequate data and not used to build the models, so every dashboard is available and their results show how the models do on someone new"><span class="rb__demo"><svg class="rb-spark" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .5 7.3 4.7 11.5 6 7.3 7.3 6 11.5 4.7 7.3.5 6 4.7 4.7Z"/></svg>Demo</span><span class="rb__data"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Adequate data</span></span>
         </div>
-        <div class="participant__id">UserID 5d45fc90-904f-a199-006f-73631c8a6c17</div><div class="participant__aka">Italy · Lower mood, strong reactions to stressful events; completed the whole game.</div>
+        <div class="participant__id">UserID 5d45fc90-904f-a199-006f-73631c8a6c17</div><div class="participant__aka">Cyprus · Low mood throughout, poor sleep; ruminates a lot, and rumination goes with feeling worse.</div>
         
         <div class="seq-badges">
           
-            <a class="seq-badge" href="marco-demo/summary.html"
+            <a class="seq-badge" href="victor-demo/summary.html"
                title="Open sequence 3">
               <b>Sequence 3 →</b>
               <span>ESM days 42 · game all 5 modules · diary 6</span>
-      </a>
-    
-  </div>
+            </a>
+          
+        </div>
       </div>
     
       <div class="participant is-demo">
         <div class="participant__head">
-          <strong>Sofia Demo</strong> <span class="rb rb--demo" title="Demo participant: adequate data and not used to build the models, so every dashboard is available and their results show how the models do on someone new"><span class="rb__demo"><svg class="rb-spark" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .5 7.3 4.7 11.5 6 7.3 7.3 6 11.5 4.7 7.3.5 6 4.7 4.7Z"/></svg>Demo</span><span class="rb__data"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Adequate data</span></span>
+          <strong>Jo Demo</strong> <span class="rb rb--demo" title="Demo participant: adequate data and not used to build the models, so every dashboard is available and their results show how the models do on someone new"><span class="rb__demo"><svg class="rb-spark" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .5 7.3 4.7 11.5 6 7.3 7.3 6 11.5 4.7 7.3.5 6 4.7 4.7Z"/></svg>Demo</span><span class="rb__data"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Adequate data</span></span>
         </div>
-        <div class="participant__id">UserID 751dcd42-18ad-3624-4a4c-eb62f8fa329f</div><div class="participant__aka">Spain · Stable, positive mood; plays the game very well.</div>
+        <div class="participant__id">UserID 751dcd42-18ad-3624-4a4c-eb62f8fa329f</div><div class="participant__aka">Germany · Positive, enthusiastic mood; stressful events make her clearly more irritated.</div>
         
         <div class="seq-badges">
           
-            <a class="seq-badge" href="sofia-demo/summary.html"
+            <a class="seq-badge" href="jo-demo/summary.html"
                title="Open sequence 3">
               <b>Sequence 3 →</b>
               <span>ESM days 42 · game all 5 modules · diary 6</span>
-      </a>
-    
-  </div>
+            </a>
+          
+        </div>
       </div>
     
   </div>
@@ -944,7 +940,7 @@
 <script id="demo-router">
 /* Static demo: forms and the theme switch go to pre-rendered pages instead of the server. */
 (function () {
-  var D = {"theme": "light", "slug": "", "page": "index.html", "themes": ["light", "dark"], "routes": {"/ui": ["home", null, null], "/func/exploration/overview": ["overview", "target_var", "overall_mood"], "/func/exploration/analytics_game_scores": ["game_performance", null, null], "/func/exploration/mood_monitoring": ["mood_monitoring", "mood", "overall_mood"], "/func/prediction/mood_change": ["game_analytics", null, null], "/func/prediction/context_fingerprint": ["esm_analytics", null, null]}};
+  var D = {"theme": "light", "slug": "", "page": "index.html", "themes": ["light", "dark"], "routes": {"/ui": ["home", null, null], "/dashboards/cohort_overview": ["cohort_overview", "target_var", "overall_mood"], "/dashboards/game_performance": ["game_performance", null, null], "/dashboards/mood_monitoring": ["mood_monitoring", "mood", "overall_mood"], "/dashboards/game_analytics": ["game_analytics", null, null], "/dashboards/esm_analytics": ["esm_analytics", null, null]}};
   function tok(v) { return String(v).replace(/[^A-Za-z0-9_-]/g, "_"); }
   function target(form) {
     var url = new URL(form.getAttribute("data-demo-action") || form.action, location.href);
