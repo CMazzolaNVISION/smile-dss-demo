@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<script>try{localStorage.setItem('dss-theme','dark')}catch(e){}</script>
+  <script>
+    /* Before anything is drawn: the saved theme (so the loader has the right colors) and the loader on. */
+    (function () {
+      try {
+        var t = localStorage.getItem("dss-theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+      document.documentElement.classList.add("is-loading");
+    })();
+  </script>
+  <meta charset="utf-8"/>
+  <title>SMILE DSS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+  <link rel="icon" href="../../static/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../../static/favicon.ico">
+  <link rel="apple-touch-icon" href="../../static/favicon.ico">
+
+  <style>
+    /* ====== Theme ====== */
+    :root {
+      /* Brand palette */
+      --amber:  #FFB100;
+      --blue:   #1C9FFF;
+      --magenta:#FF3ED2;
+      --teal:   #0CC4BA;
+
+      /* DSS colour code (G8, dashboards/plots/palette.py): the same in every theme */
+      --better:   #E8890C;
+      --worse:    #0072B2;
+      --neutral:  #8C8C8C;
+      --check-ok:    #009E73;
+      --check-warn:  #C9A000;
+      --check-alert: #C0392B;
+      --check-info:  #8C8C8C;
+      /* Title bar of every dashboard (G12). TODO (open question, text log §4): the title bar colour
+         (SMILE brand colour?). Placeholder: a dark neutral, not orange / blue (better / worse). */
+      --titlebar-bg: #2F3A4A;
+      --titlebar-text: #FFFFFF;
+
+      --gap: 1rem;
+      --logo-h: 88px;
+      --logo-smile-h: 40px;
+      --logo-nvision-h: 40px;
+      --radius: 12px;
+    }
+
+    /* ====== Dark theme ====== */
+    :root[data-theme="dark"] {
+      --bg:         #0B0F14;
+      --surface:    #11151C;
+      --surface-2:  #151B24;
+      --border:     #314461;
+      --muted:      #98A4B3;
+      --text:       #E6EDF5;
+
+      --primary:    var(--blue);
+      --primary-600:#1789DC;
+      --focus:      var(--teal);
+    }
+
+    /* ====== Light theme ====== */
+    :root[data-theme="light"] {
+      --bg:         #F4F5F7;
+      --surface:    #FFFFFF;
+      --surface-2:  #F0F2F5;
+      --border:     #D0D5DD;
+      --muted:      #667085;
+      --text:       #1F2933;
+
+      --primary:    #1C9FFF;
+      --primary-600:#1789DC;
+      --focus:      #0CC4BA;
+    }
+
+        
+
+    /* Base */
+    html, body { background: var(--bg); color: var(--text); }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      margin: 2rem;
+      line-height: 1.5;
+    }
+    .container { display: grid; gap: var(--gap); max-width: 1920px; margin: 0 auto; }
+
+    /* Header */
+    .header-actions {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+      padding-bottom: .5rem; border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0 0 .25rem 0; font-weight: 650; letter-spacing: .2px; }
+    header .small { margin: 0; color: var(--muted); font-size: .95rem; }
+
+    /* Logos */
+    .logos { display: flex; align-items: center; gap: .75rem; }
+    .logos img { height: var(--logo-h); width: auto; object-fit: contain; display: block; filter: none; }
+    .logos img.logo-smile { height: var(--logo-smile-h); }
+    .logos img.logo-nvision { height: var(--logo-nvision-h);}
+    
+    /* Cards / layout */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,.08);
+    }
+    .row { margin: .6rem 0; }
+
+    /* Links & Buttons */
+    a.button, button {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .55rem .8rem;
+      border-radius: .6rem;
+      border: 1px solid var(--primary);
+      background: transparent;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    a.button:hover, button:hover { background: rgba(28,159,255,.08); border-color: var(--primary-600); }
+    /* Navigation buttons (back to participants / country selection / dashboard): filled, bold, easy to spot. */
+    a.button.button--nav { background: var(--primary); border: 2px solid var(--primary); color: #fff; font-weight: 700;
+                           padding: .6rem 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+    a.button.button--nav:hover { background: var(--primary-600); border-color: var(--primary-600); }
+    a.button.button--nav-secondary { border-width: 2px; font-weight: 700; padding: .6rem 1rem; }
+    .nav-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    a.button:focus-visible, button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(12,196,186,.35);
+      border-color: var(--focus);
+    }
+    .danger { color: var(--magenta); border-color: var(--magenta); }
+    .danger:hover { background: rgba(255,62,210,.08); }
+
+    /* Form controls */
+    input, select, label { font-size: 1rem; }
+    input[type="number"] { width: 6rem; }
+    input, select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      padding: .5rem .6rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    input::placeholder { color: #7C8898; }
+    input:focus, select:focus {
+      outline: none; border-color: var(--focus);
+      box-shadow: 0 0 0 3px rgba(12,196,186,.25);
+    }
+
+    fieldset {
+      border: 1px dashed var(--border);
+      border-radius: .5rem;
+      padding: .5rem .75rem;
+    }
+    legend { padding: 0 .25rem; color: var(--muted); }
+
+    /* Grid helpers */
+    .flex { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+
+    /* >>> Two-column cards (responsive) <<< */
+    .grid-2 {
+      display: grid;
+      gap: var(--gap);
+      grid-template-columns: repeat(3, minmax(280px, 1fr));
+      grid-auto-flow: row;                /* fill by columns */
+      align-items: stretch;
+    }
+
+    /* On smaller screens, stack to a single column */
+    @media (max-width: 1024px) {
+      .grid-2 {
+        grid-auto-flow: row;       /* normal flow */
+        grid-template-rows: none;  /* reset */
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Plot container */
+    .result {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      padding: .75rem;
+      overflow: visible;
+    }
+    .accent-bar {
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--teal), var(--amber));
+      border-radius: 3px;
+      opacity: .5;
+    }
+
+    .theme-toggle {
+      border: 1px solid transparent;
+      border-radius: .6rem;
+      padding: .45rem .75rem;
+      cursor: pointer;
+      font-size: .9rem;
+      display: inline-flex;
+      gap: .35rem;
+      align-items: center;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    /* page is light → button dark */
+    .theme-toggle.for-light {
+      background: #0B0F14;
+      color: #E6EDF5;
+      border-color: rgba(0,0,0,.25);
+    }
+    .theme-toggle.for-light:hover {
+      background: #151B24;
+    }
+
+    /* page is dark → button light */
+    .theme-toggle.for-dark {
+      background: #F4F5F7;
+      color: #1F2933;
+      border-color: rgba(255,255,255,.12);
+    }
+    .theme-toggle.for-dark:hover {
+      background: #ffffff;
+    }
+
+    /* ====== Info / warning buttons (templates/help_buttons.html) ====== */
+    .page-head, .card-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    }
+    .page-head > :first-child, .card-head > :first-child { min-width: 0; }
+    .card-head h2 { margin: 0; }
+    .help-row { display: flex; justify-content: flex-end; margin: 1rem 0 .4rem; }
+    .help-buttons { display: flex; gap: .7rem; flex-shrink: 0; }
+    .help { position: relative; }
+
+    .help-btn {
+      --size: 52px;
+      position: relative; width: var(--size); height: var(--size); padding: 0;
+      border-radius: 50%; border: 0; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font: 800 calc(var(--size) * .5)/1 Georgia, "Times New Roman", serif;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, .28), 0 2px 4px rgba(0, 0, 0, .18),
+                  inset 0 1px 0 rgba(255, 255, 255, .35);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .help-buttons--md .help-btn { --size: 42px; }
+    .help-btn:hover { transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .32), 0 3px 6px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .35); }
+    .help-btn:active { transform: translateY(0); }
+    .help-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .help-btn[aria-expanded="true"] { transform: translateY(0); box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 25%, transparent),
+                                       0 6px 16px rgba(0, 0, 0, .28); }
+    /* :hover listed too: the global "button:hover" rule above would otherwise repaint them */
+    .help-btn--info, .help-btn--info:hover { color: #fff; font-style: italic; background: linear-gradient(145deg, #6366f1, #4338ca); }
+    .help-btn--warn, .help-btn--warn:hover { color: #3b2400; font-family: inherit; background: linear-gradient(145deg, #ffc940, #f59e0b); }
+    /* Dictionary: visible but quieter than "i" and "!" (outlined, no gradient) */
+    .help-btn--dict, .help-btn--dict:hover { color: #0F766E; background: var(--surface);
+      box-shadow: inset 0 0 0 2px #0F766E, 0 4px 10px rgba(0, 0, 0, .15); }
+    .help-btn__badge {
+      position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px;
+      border-radius: 10px; background: #dc2626; color: #fff; border: 2px solid var(--surface);
+      font: 700 .72rem/16px system-ui, sans-serif;
+    }
+    /* "!" pulses until opened once, so warnings are noticed without a banner */
+    .help-btn--attention::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(245, 158, 11, .6); animation: help-pulse 2s ease-out infinite;
+    }
+    @keyframes help-pulse { to { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); } }
+    @media (prefers-reduced-motion: reduce) { .help-btn--attention::after { animation: none; } }
+
+    .help-pop {
+      position: absolute; z-index: 50; top: calc(100% + 12px); right: 0;
+      width: min(460px, 90vw); max-height: 65vh; overflow: auto;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .35), 0 6px 16px rgba(0, 0, 0, .2);
+      padding: .9rem 1.05rem 1rem; text-align: left;
+      font-size: .9rem; line-height: 1.5; font-style: normal; font-weight: 400;
+    }
+    .help-pop.help-pop--left { right: auto; left: 0; }
+    .help-pop--info { border-top: 5px solid #4f46e5; }
+    .help-pop--warn { border-top: 5px solid #f59e0b; }
+    .help-pop--dict { border-top: 5px solid #0F766E; width: min(560px, 92vw); }
+    .help-dict { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1rem; margin: 0; }
+    .help-dict dt { font-weight: 700; }
+    .help-dict dd { margin: 0; color: var(--text); }
+    @media (max-width: 600px) { .help-dict { grid-template-columns: 1fr; } .help-dict dd { margin-bottom: .3rem; } }
+    .help-pop__title { font-weight: 700; margin-bottom: .45rem; }
+    .help-pop__body { white-space: normal; }
+    .help-pop .alert {
+      display: flex; gap: .55rem; align-items: flex-start; margin: 0 0 .5rem; padding: .55rem .7rem;
+      border-radius: 10px; background: color-mix(in srgb, #f59e0b 13%, var(--surface));
+      border: 1px solid color-mix(in srgb, #f59e0b 40%, var(--border));
+    }
+    .help-pop .alert:last-child { margin-bottom: 0; }
+    .help-pop .alert__icon { flex-shrink: 0; }
+    @supports not (color: color-mix(in srgb, red, blue)) {
+      .help-pop .alert { background: var(--surface-2); border: 1px solid var(--border); }
+    }
+
+    /* ====== In-dashboard pickers (mood, variable, module, reference group) ======
+       Big, accent-colored and labelled, so the "what am I looking at" choice is
+       impossible to miss. Markup:
+         <form class="picker"><span class="picker__label">Mood shown</span>
+           <select class="picker__select">...</select></form>
+       .picker__chips holds checkbox chips (multi-choice, e.g. reference groups). */
+    .picker {
+      display: inline-flex; align-items: center; flex-wrap: wrap; gap: .6rem .9rem; margin: 0;
+      padding: .55rem .8rem .55rem 1rem; border-radius: 14px;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, var(--surface)),
+                                          color-mix(in srgb, var(--primary) 8%, var(--surface)));
+      border: 2px solid var(--primary);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .22), 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent);
+    }
+    .picker__label {
+      font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text);
+      display: inline-flex; align-items: center; gap: .4rem;
+    }
+    .picker__label::before { content: "▾"; display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem;
+      border-radius: 50%; background: var(--primary); color: #fff; font-size: .8rem; }
+    select.picker__select {
+      width: auto; min-width: 14rem; margin: 0; padding: .5rem 2.2rem .5rem .8rem;
+      font-size: 1.05rem; font-weight: 700; color: var(--text); background-color: var(--surface);
+      border: 2px solid var(--primary); border-radius: 10px; cursor: pointer;
+    }
+    select.picker__select:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent); }
+    .picker__chips { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
+    .picker__chip { display: inline-flex; align-items: center; gap: .35rem; margin: 0; padding: .3rem .7rem;
+      border: 2px solid var(--primary); border-radius: 999px; background: var(--surface); cursor: pointer;
+      font-weight: 600; font-size: .9rem; }
+    .picker__chip input { margin: 0; width: auto; accent-color: var(--primary); }
+    .picker__chip:has(input:checked) { background: var(--primary); color: #fff; }
+    .picker__hint { flex-basis: 100%; font-size: .78rem; color: var(--muted); }
+    @supports not (color: color-mix(in srgb, red, blue)) { .picker { background: var(--surface-2); } }
+
+    /* ---------- Shared pieces of the dashboards ----------
+       .explain       a list of short explanations, one item per line
+       .short-cards   "In short": key numbers as cards, shown ABOVE the chart they summarise
+       .subtabs       tabs inside a card ([data-subtabs] / [data-subtab-panel="<name>:<key>"], script below)
+       .txt-better / .txt-worse   the better / worse colours in text (orange / blue) */
+    .explain { margin: .5rem 0 .6rem; padding-left: 1.1rem; font-size: .92rem; display: grid; gap: .15rem; }
+    .txt-better { color: var(--better); } .txt-worse { color: var(--worse); }
+    .short-cards { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); margin: 0 0 .9rem; }
+    .short-card { padding: .6rem .8rem; border-radius: .7rem; border: 1px solid var(--border); background: var(--surface-2);
+                  border-left: 6px solid var(--border); }
+    .short-card--better { border-left-color: var(--better); }
+    .short-card--worse { border-left-color: var(--worse); }
+    .short-card__title { font-size: .85rem; color: var(--muted); font-weight: 600; }
+    .short-card__value { font-size: 1.4rem; font-weight: 800; margin: .1rem 0 .15rem; }
+    .short-card__line { font-size: .9rem; }
+    .subtabs { display: inline-flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 .6rem; padding: .25rem; border-radius: .7rem;
+               background: var(--surface-2); border: 1px solid var(--border); }
+    .subtabs button { border: 0; padding: .45rem 1.1rem; border-radius: .5rem; background: transparent; color: var(--text);
+                      font-weight: 600; cursor: pointer; box-shadow: none; }
+    .subtabs button:hover { background: color-mix(in srgb, var(--surface) 60%, transparent); color: var(--text); }
+    .subtabs button[aria-selected="true"] { background: var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+
+    /* ---------- Participant box (participant_info.html): name, then one line per fact ---------- */
+    .pinfo { display: inline-block; min-width: min(420px, 100%); max-width: 640px; padding: .8rem 1.1rem .9rem;
+             border-radius: .9rem; border: 1px solid var(--border); background: var(--surface-2);
+             border-left: 6px solid var(--primary); }
+    .pinfo.is-demo { border-left-color: #0F766E; }
+    .pinfo__head { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin-bottom: .45rem; }
+    .pinfo__name { font-size: 1.3rem; font-weight: 800; }
+    .pinfo__rows { display: grid; gap: .25rem; margin: 0; }
+    .pinfo__rows > div { display: grid; grid-template-columns: 6.2rem 1fr; gap: .6rem; align-items: baseline; }
+    .pinfo__rows dt { color: var(--muted); font-size: .85rem; font-weight: 600; }
+    .pinfo__rows dd { margin: 0; font-size: .98rem; }
+    .pinfo__id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem !important;
+                 word-break: break-all; }
+    .pinfo__note { margin-top: .55rem; padding-top: .5rem; border-top: 1px dashed var(--border); font-size: .9rem;
+                   color: var(--muted); }
+
+    /* ---------- Participant role badges (role_badges.html) ----------
+       Static (no looping animation): a 3-bar data meter for the amount of
+       data, a sparkle for the demo participant. Colors follow the theme. */
+    .rb { display: inline-flex; align-items: center; gap: .35rem; height: 1.45rem; padding: 0 .6rem;
+          border-radius: 999px; font-size: .74rem; font-weight: 600; letter-spacing: .01em; line-height: 1;
+          white-space: nowrap; vertical-align: middle; cursor: help;
+          border: 1px solid var(--border); color: var(--muted); background: var(--surface-2); }
+    .rb-meter { width: .8rem; height: .8rem; flex: 0 0 auto; }
+    .rb-meter rect { fill: currentColor; opacity: .25; }
+    .rb-meter rect.on { opacity: 1; }
+    .rb--adequate { color: var(--text);
+                    border-color: color-mix(in srgb, var(--ld-2, #0CC4BA) 45%, var(--border));
+                    background: color-mix(in srgb, var(--ld-2, #0CC4BA) 9%, var(--surface-2)); }
+    .rb--adequate .rb-meter { color: var(--ld-2, #0CC4BA); }
+    .rb--limited { border-style: dashed; font-weight: 500; opacity: .85; background: transparent; }
+    /* Demo: one pill in two halves -- a gradient "Demo" half, then the data half. */
+    .rb--demo { padding: 0; gap: 0; overflow: hidden; color: var(--text); border: 1px solid transparent;
+                background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+                            linear-gradient(90deg, var(--ld-1, #1C9FFF), var(--ld-2, #0CC4BA), var(--ld-3, #A729FF)) border-box; }
+    .rb__demo { display: inline-flex; align-items: center; gap: .3rem; height: 100%; padding: 0 .55rem 0 .5rem;
+                color: #fff; font-weight: 700;
+                background: linear-gradient(110deg, var(--ld-1, #1C9FFF), var(--ld-2, #0CC4BA)); }
+    .rb__data { display: inline-flex; align-items: center; gap: .35rem; padding: 0 .6rem 0 .5rem; }
+    .rb__data .rb-meter { color: var(--ld-2, #0CC4BA); }
+    .rb-spark { width: .7rem; height: .7rem; fill: currentColor; transition: transform .4s ease; }
+    .rb--demo:hover .rb-spark, a:hover .rb-spark { transform: rotate(45deg) scale(1.15); }
+    @media (prefers-reduced-motion: reduce) { .rb-spark { transition: none; } }
+    /* Demographic chips (role_badges.html, demographics): neutral, no valence colours. */
+    .demo-chips { display: inline-flex; flex-wrap: wrap; gap: .3rem; vertical-align: middle; }
+    .dchip { display: inline-flex; align-items: center; height: 1.35rem; padding: 0 .55rem; border-radius: 999px;
+             font-size: .72rem; font-weight: 500; white-space: nowrap; cursor: help;
+             border: 1px solid var(--border); color: var(--text); background: var(--surface-2); }
+    .dchip--arm { font-weight: 700; border-color: var(--text); }
+    .dchip--unknown { font-weight: 500; border-style: dashed; border-color: var(--border); color: var(--muted); }
+    /* the demo participant's card / button */
+    .is-demo { border-color: color-mix(in srgb, var(--ld-2, #0CC4BA) 70%, var(--border)) !important;
+               box-shadow: 0 0 0 1px color-mix(in srgb, var(--ld-2, #0CC4BA) 35%, transparent),
+                           0 6px 18px -10px color-mix(in srgb, var(--ld-1, #1C9FFF) 70%, transparent); }
+    /* ---------- Method badges of the Analytics cards: Clinical rules / Statistics / ML (H2) ---------- */
+    .method-badge { display: inline-flex; align-items: center; padding: .08rem .45rem; border-radius: .35rem;
+                    font-size: .68rem; font-weight: 700; letter-spacing: .04em; line-height: 1.4; white-space: nowrap;
+                    vertical-align: middle; cursor: help; }
+    .method-badges { display: inline-flex; gap: .3rem; flex-wrap: wrap; vertical-align: middle; }
+    .method-badge--clinical { background: color-mix(in srgb, #009E73 15%, transparent); color: var(--text);
+                              border: 1px solid #009E73; }
+    .method-badge--stats { background: color-mix(in srgb, #56B4E9 15%, transparent); color: var(--text);
+                           border: 1px solid #56B4E9; }
+    .method-badge--ml { background: color-mix(in srgb, #CC79A7 15%, transparent); color: var(--text);
+                        border: 1px solid #CC79A7; }
+    .card.is-locked > :not(.ml-blocked):not(h2):not(.slider) { opacity: .5; }
+    .role-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; font-size: .85rem;
+                   margin: .75rem 0 .25rem; }
+    .ml-blocked { border: 1px dashed var(--border); border-radius: .5rem; padding: .55rem .75rem; font-size: .85rem;
+                  color: var(--muted); margin-bottom: .75rem; }
+    button[disabled] { opacity: .45; cursor: not-allowed; }
+
+    /* ---------- Title bar of every dashboard (G12; templates/title_bar.html) ----------
+       Left: the dashboard's slider; centre: the title; right: info and print. */
+    .title-bar { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr) minmax(220px, 1fr);
+                 align-items: center; gap: 1rem; padding: .9rem 1.1rem; border-radius: var(--radius);
+                 background: var(--titlebar-bg); color: var(--titlebar-text);
+                 box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+    .title-bar__left { min-width: 0; }
+    .title-bar__centre { text-align: center; min-width: 0; }
+    .title-bar__title { margin: 0; font-size: 1.7rem; font-weight: 750; letter-spacing: .2px; color: var(--titlebar-text); }
+    .title-bar__subtitle { font-size: .92rem; opacity: .85; margin-top: .15rem; }
+    .title-bar__right { display: flex; justify-content: flex-end; }
+    .title-bar .slider { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25); color: var(--titlebar-text); }
+    .title-bar .slider__dot { background: rgba(255,255,255,.35); }
+    .title-bar .slider__dot[aria-current="true"] { background: var(--titlebar-text); }
+    @media (max-width: 900px) { .title-bar { grid-template-columns: minmax(0, 1fr); }
+                                .title-bar__right { justify-content: center; } }
+    .page-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+
+    /* ---------- Slider: the 4 slides of a dashboard (G2; templates/slider.html) ---------- */
+    .slider { border: 1px solid var(--border); border-radius: .6rem; padding: .5rem .6rem; background: var(--surface-2); }
+    .slider__viewport { min-height: 4.5rem; }
+    .slider--compact .slider__viewport { min-height: 2.5rem; }
+    .slider__slide { font-size: .88rem; line-height: 1.4; }
+    .slider--compact .slider__slide { font-size: .8rem; }
+    .slider__slide[hidden] { display: none; }
+    .slider__title { font-weight: 700; margin-bottom: .2rem; }
+    .slider__nav { display: flex; align-items: center; justify-content: center; gap: .45rem; margin-top: .35rem; }
+    .slider__nav button { padding: .1rem .45rem; border-radius: .4rem; font-size: .8rem; color: inherit; border-color: currentColor; }
+    .slider__dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--border); display: inline-block; }
+    .slider__dot[aria-current="true"] { background: var(--text); }
+
+    /* ---------- Tabs (Cohort Overview) ---------- */
+    .tabs { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 2px solid var(--border); }
+    .tabs button { border: 1px solid var(--border); border-bottom: 0; border-radius: .6rem .6rem 0 0; padding: .55rem 1rem;
+                   background: var(--surface-2); color: var(--text); font-weight: 600; margin-bottom: -2px; }
+    .tabs button[aria-selected="true"] { background: var(--surface); border-color: var(--primary); border-bottom: 2px solid var(--surface); }
+    [data-tab-panel][hidden] { display: none !important; }
+    @media print { [data-tab-panel][hidden] { display: grid !important; } .tabs { display: none; } }
+
+    /* ---------- Hover = details (G13) ----------
+       Every chart releases its details on hover: a short hint under the chart title
+       (added by the script at the end of the page) and a pointer cursor on hoverable marks. */
+    .hover-hint { font-size: .78rem; color: var(--muted); margin: .1rem 0 .35rem; }
+    .hover-hint::before { content: "☞ "; }
+    .js-plotly-plot.is-hovering, .js-plotly-plot.is-hovering * { cursor: pointer !important; }
+    @media print { .hover-hint { display: none; } }
+
+    /* ---------- Checks of the trust boxes (G8): icon + colour, never colour alone ---------- */
+    .check__dot { display: inline-grid !important; place-items: center; width: 1.15rem !important; height: 1.15rem !important;
+                  margin-top: .15rem !important; border-radius: 50%; color: #fff; font-size: .72rem; font-weight: 800; line-height: 1; }
+    .check--ok .check__dot { background: var(--check-ok) !important; }
+    .check--ok .check__dot::before { content: "✓"; }
+    .check--info .check__dot { background: var(--check-info) !important; }
+    .check--info .check__dot::before { content: "ℹ"; }
+    .check--warn .check__dot { background: var(--check-warn) !important; color: #111; }
+    .check--warn .check__dot::before { content: "⚠"; }
+    .check--alert .check__dot { background: var(--check-alert) !important; }
+    .check--alert .check__dot::before { content: "✕"; }
+    /* Swatches of the legends: better / worse / uncertain / differs */
+    .sw--better { background: var(--better) !important; }
+    .sw--worse { background: var(--worse) !important; }
+    .sw--faded { background: var(--better) !important; opacity: .4 !important; }
+
+    /* ---------- Participant list: limited data shown last and greyed out (still selectable) ---------- */
+    a.button.is-limited { opacity: .55; border-color: var(--border); }
+    a.button.is-limited:hover { opacity: .8; background: transparent; }
+
+    /* ---------- Page loader ----------
+       Shown while the server prepares the next page (from the click on a
+       dashboard button or link) and while a page draws its figures; hidden
+       when the page has finished loading. Colors follow the theme. */
+    :root[data-theme="dark"]       { --ld-1: #1C9FFF; --ld-2: #0CC4BA; --ld-3: #FF3ED2; --ld-veil: rgba(11, 15, 20, .82); }
+    :root[data-theme="light"]      { --ld-1: #1C9FFF; --ld-2: #0CC4BA; --ld-3: #A729FF; --ld-veil: rgba(244, 245, 247, .85); }
+    .page-loader {
+      position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+      background: var(--ld-veil); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s;
+    }
+    html.is-loading .page-loader { opacity: 1; visibility: visible; transition: opacity .2s ease; }
+    .page-loader__box { display: grid; justify-items: center; gap: 1.1rem; text-align: center; color: var(--text); }
+    .page-loader__orb { position: relative; width: 92px; height: 92px; }
+    .page-loader__ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0 15%, var(--ld-1) 40%, var(--ld-2) 70%, var(--ld-3) 100%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+              mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+      animation: ld-spin 1.1s linear infinite;
+    }
+    .page-loader__ring--inner { inset: 18px; animation-duration: 1.7s; animation-direction: reverse; opacity: .75; }
+    .page-loader__dot {
+      position: absolute; inset: 38px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--ld-2), var(--ld-1));
+      animation: ld-pulse 1.4s ease-in-out infinite;
+    }
+    .page-loader__bars { display: flex; gap: 5px; align-items: flex-end; height: 22px; }
+    .page-loader__bars span { width: 6px; border-radius: 3px; background: var(--ld-1); animation: ld-bar 1s ease-in-out infinite; }
+    .page-loader__bars span:nth-child(2) { background: var(--ld-2); animation-delay: .12s; }
+    .page-loader__bars span:nth-child(3) { background: var(--ld-3); animation-delay: .24s; }
+    .page-loader__bars span:nth-child(4) { background: var(--ld-2); animation-delay: .36s; }
+    .page-loader__bars span:nth-child(5) { background: var(--ld-1); animation-delay: .48s; }
+    .page-loader__title { font-weight: 700; font-size: 1.05rem; }
+    .page-loader__hint { font-size: .85rem; color: var(--muted); min-height: 1.2em; max-width: 28rem; }
+    @keyframes ld-spin { to { transform: rotate(360deg); } }
+    @keyframes ld-pulse { 0%, 100% { transform: scale(.75); opacity: .7; } 50% { transform: scale(1); opacity: 1; } }
+    @keyframes ld-bar { 0%, 100% { height: 5px; } 50% { height: 22px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .page-loader__ring, .page-loader__ring--inner, .page-loader__dot, .page-loader__bars span { animation-duration: 3s; }
+    }
+    @media print { .page-loader { display: none !important; } }
+  </style>
+
+  
+
+<script src="../../static/plotly.min.js" charset="utf-8"></script>
+<style>
+  .container > *, .ov-grid > * { min-width: 0; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: .75rem; }
+
+  .section-banner {
+    display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between;
+    padding: .6rem 1rem; border-radius: .6rem;
+    background: var(--surface-2); border: 1px solid var(--border); border-left: 6px solid var(--primary);
+  }
+  .section-banner h2 { margin: 0; }
+  .section-banner .small { color: var(--muted); }
+
+  .kpi-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .kpi { background: var(--surface-2); border: 1px solid var(--border); border-top: 3px solid var(--primary);
+         border-radius: .5rem; padding: .6rem .8rem; }
+  .kpi__label { font-size: .85rem; color: var(--muted); }
+  .kpi__value { font-size: 1.6rem; font-weight: 700; margin: .15rem 0; }
+  .kpi__note { font-size: .78rem; color: var(--muted); }
+  .kpi__lines { list-style: none; margin: .35rem 0 0; padding: 0; font-size: 1rem; font-weight: 600; line-height: 1.5; }
+  .chart-subtitle { font-size: .9rem; color: var(--muted); margin: .1rem 0 .5rem; }
+  .tab-panel { display: grid; gap: var(--gap); margin-top: var(--gap); }
+
+  .ov-grid { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media screen and (max-width: 1100px) { .ov-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .plot-empty { display: flex; align-items: center; justify-content: center; min-height: 200px;
+                color: var(--muted); font-size: .9rem; text-align: center; }
+
+  .table-note { font-size: .78rem; color: var(--muted); margin-top: .5rem; }
+
+  /* Study arms: balance tables (tab 1) and the "all / by study arm" switch (tab 3) */
+  .balance-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: .75rem; }
+  .balance { width: 100%; border-collapse: collapse; font-size: .88rem; align-self: start; }
+  .balance caption { text-align: left; font-weight: 700; padding-bottom: .35rem; }
+  .balance th, .balance td { padding: .3rem .5rem; border-bottom: 1px solid var(--border); text-align: right; }
+  .balance th:first-child, .balance td:first-child { text-align: left; }
+  .balance thead th { color: var(--muted); font-weight: 600; }
+  .split-switch { display: inline-flex; border: 1px solid var(--border); border-radius: .5rem; overflow: hidden; }
+  .split-switch button { padding: .3rem .8rem; border: 0; background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+  .split-switch button[aria-pressed="true"] { background: var(--surface-2); font-weight: 700; box-shadow: inset 0 -2px 0 var(--text); }
+  /* tree map levels (drag to reorder) */
+  .levels { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: 0 0 .6rem; }
+  .levels__label { font-size: .85rem; font-weight: 600; }
+  .levels__list { display: flex; gap: .4rem; list-style: none; margin: 0; padding: 0; counter-reset: lvl; }
+  .levels__chip { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .35rem .25rem .5rem;
+                  border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2);
+                  font-size: .85rem; font-weight: 600; cursor: grab; user-select: none; counter-increment: lvl; }
+  .levels__chip::before { content: counter(lvl); font-size: .7rem; color: var(--muted); }
+  .levels__chip.dragging { opacity: .45; }
+  .levels__grip { color: var(--muted); letter-spacing: -2px; }
+  .levels__move { border: 0; background: transparent; color: var(--text); cursor: pointer; padding: 0 .25rem;
+                  font-size: 1rem; line-height: 1; }
+  .levels__move:disabled { opacity: .25; cursor: default; }
+  .levels__hint { flex-basis: 100%; font-size: .78rem; color: var(--muted); }
+  .box-choice { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: .2rem 0 .6rem; font-size: .9rem; }
+  .box-choice label { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; }
+  .box-choice select { width: auto; }
+  .explain { margin: .6rem 0 0; padding-left: 1.1rem; font-size: .88rem; display: grid; gap: .15rem; }
+</style>
+
+  
+  <link rel="stylesheet" href="../../static/guide/guide.css">
+
+<style id="demo-style">
+  .demo-banner { position: sticky; top: 0; z-index: 9999; display: flex; flex-wrap: wrap; gap: .4rem 1rem;
+    align-items: center; justify-content: center; padding: .45rem 1rem; font: 600 .9rem/1.3 system-ui, sans-serif;
+    background: #b45309; color: #fff; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .demo-banner a { color: inherit; text-decoration: underline; font-weight: 500; }
+  .demo-off, .demo-off:hover { opacity: .55; cursor: not-allowed !important; filter: grayscale(.4); }
+  a.demo-off { pointer-events: none; }
+</style>
+</head>
+
+<body>
+<div class="demo-banner" role="note"><span>Demo - synthetic data, not real participants</span><a href="../index.html">Start again from the country selection</a></div>
+  <div class="page-loader" id="pageLoader" role="status" aria-live="polite">
+    <div class="page-loader__box">
+      <div class="page-loader__orb" aria-hidden="true">
+        <div class="page-loader__ring"></div>
+        <div class="page-loader__ring page-loader__ring--inner"></div>
+        <div class="page-loader__dot"></div>
+      </div>
+      <div class="page-loader__bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="page-loader__title" id="pageLoaderTitle">Loading…</div>
+      <div class="page-loader__hint" id="pageLoaderHint"></div>
+    </div>
+  </div>
+  <div class="container">
+    <header>
+      <div class="header-actions">
+        <div>
+          <h1>SMILE DSS</h1>
+          
+          <nav class="row">
+            <button type="button" class="danger demo-off" disabled title="Not available in the demo">Logout</button>
+          </nav>
+          
+        </div>
+
+        <div class="flex">
+          
+          <button type="button" class="theme-toggle guide-start" data-guide-start="page"
+                  aria-label="Start the guided tour of this page" title="A short guided tour of this page">🧭 Guided tour</button>
+          
+          <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            ☀️ Light
+          </button>
+          <div class="logos">
+            <img class="logo-smile" src="../../static/smile.png" alt="SMILE Project logo" />
+            <img src="../../static/EU_emblem.jpg" alt="European Union emblem" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    
+
+<div class="title-bar">
+  <div class="title-bar__left"><div class="slider slider--compact" data-slider id="slider-cohort_overview-title"
+     role="group" aria-roledescription="slider" aria-label="About this dashboard">
+  <div class="slider__viewport">
+    <div class="slider__slide" role="group" aria-roledescription="slide"
+         aria-label="1 of 4"><div class="slider__title">The question</div><div class="slider__text">How is the SMILE cohort doing?</div>
+    </div>
+    <div class="slider__slide" role="group" aria-roledescription="slide"
+         aria-label="2 of 4" hidden><div class="slider__title">What it uses</div><div class="slider__text">Every participant's mood from the app, their country, gender, age group and study arm (Feedback or No feedback), and how far they got in the game.</div>
+    </div>
+    <div class="slider__slide" role="group" aria-roledescription="slide"
+         aria-label="3 of 4" hidden><div class="slider__title">How it answers</div><div class="slider__text">First who is in the cohort, then how mood differs between countries and groups, then how far participants get in the game.</div>
+    </div>
+    <div class="slider__slide" role="group" aria-roledescription="slide"
+         aria-label="4 of 4" hidden><div class="slider__title">How to read it</div><div class="slider__text">Simple averages. Mood goes from −3 (negative, blue) to +3 (positive, orange). The selected participant is highlighted.</div>
+    </div>
+  </div>
+  <div class="slider__nav">
+    <button type="button" data-slider-prev aria-label="Previous slide">‹</button><span class="slider__dot" role="button" tabindex="0" aria-label="Slide 1"></span><span class="slider__dot" role="button" tabindex="0" aria-label="Slide 2"></span><span class="slider__dot" role="button" tabindex="0" aria-label="Slide 3"></span><span class="slider__dot" role="button" tabindex="0" aria-label="Slide 4"></span>
+    <button type="button" data-slider-next aria-label="Next slide">›</button>
+  </div>
+</div>
+</div>
+  <div class="title-bar__centre">
+    <h1 class="title-bar__title">Cohort Overview</h1>
+    <div class="title-bar__subtitle">Participant: Filippo Demo (Italy)</div>
+  </div>
+  <div class="title-bar__right">
+<div class="help-buttons help-buttons--lg">
+  <div class="help">
+    <button type="button" class="help-btn help-btn--info" data-help-toggle
+            aria-label="Show the explanation" aria-expanded="false" aria-controls="help-page-info">
+      <span aria-hidden="true">i</span>
+    </button>
+    <div class="help-pop help-pop--info" id="help-page-info" role="dialog" aria-label="Explanation" hidden>
+      <div class="help-pop__title">ⓘ About this view</div>
+      <div class="help-pop__body">Who is in the cohort, how a mood varies across countries and groups, and how the cohort engages with the game. One tab per question.<br><br>- Cohort description: participants, countries, gender, age groups and study arms, and whether the two arms are alike in composition.<br>- Mood exploration and Distribution: pick a mood at the top of the tab; the map, the tree map and the boxes all show that mood.<br>- Game engagement: completion module by module, over the participants who started the game.<br><br>Mood scale: the 7-point Likert scale rescaled to −3 to +3 (−3 = not at all, +3 = very, 0 = middle). Colours: orange = better, blue = worse, white = middle; for a negative mood (anxious, irritated, sad, insecure) more is blue.<br></div>
+    </div>
+  </div>
+  <div class="help">
+    <button type="button" class="help-btn help-btn--warn help-btn--attention" data-help-toggle
+            aria-label="Show 2 warnings" aria-expanded="false"
+            aria-controls="help-page-warn">
+      <span aria-hidden="true">!</span>
+      <span class="help-btn__badge">2</span>
+    </button>
+    <div class="help-pop help-pop--warn" id="help-page-warn" role="dialog" aria-label="Warnings" hidden>
+      <div class="help-pop__title">⚠ 2 warnings</div>
+      <div class="help-pop__body"><div class="alert alert--warn" role="alert">
+      <span class="alert__icon" aria-hidden="true">⚠️</span>
+      <div><b>Warning.</b> The cohort aggregates (dss_assets/tables/mood_cohort_stats.csv) were built before the demographics file: their age groups are 17+, &lt;17, Adolescent, Young Adult instead of Adolescent / Young Adult. Rebuild them with the demographics file in place: python pipeline/prep_pipeline.py --only mood_summary game_summary</div>
+    </div>
+    
+    <div class="alert alert--warn" role="alert">
+      <span class="alert__icon" aria-hidden="true">⚠️</span>
+      <div><b>Warning.</b> Demographic imbalance: underrepresented groups. Age group: Adolescent and Young Adult. Consider this issue in further analysis.</div>
+    </div></div>
+    </div>
+  </div>
+  <div class="help">
+    <button type="button" class="help-btn help-btn--dict" data-help-toggle
+            aria-label="Dictionary: the terms used on this page" title="Dictionary" aria-expanded="false"
+            aria-controls="help-page-dict">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="52%" height="52%" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H19v-5"/>
+        <path d="M9 7h6M9 10.5h4"/>
+      </svg>
+    </button>
+    <div class="help-pop help-pop--dict" id="help-page-dict" role="dialog" aria-label="Dictionary" hidden>
+      <div class="help-pop__title">Dictionary: terms used on this page</div>
+      <dl class="help-dict"><dt>Sufficient ESM data</dt><dd>The participant answered enough ESM observations, on enough days, to be included in the cohort analyses.</dd><dt>ESM</dt><dd>Experience sampling: short questionnaires on the phone, several times a day, about mood and context.</dd><dt>Overall mood</dt><dd>The average of happy and sad (sad reversed) at the same observation, on −3 (negative) to +3 (positive).</dd><dt>−3 to +3</dt><dd>The 7-point Likert scale of the ESM answers rescaled so that 0 is the middle (−3 = not at all, +3 = very).</dd><dt>Orange / blue / white</dt><dd>Orange = better, blue = worse, white = the middle of the scale. For a negative mood (anxious, irritated, sad, insecure) more is worse, so a high value is blue.</dd><dt>F / M / PND</dt><dd>Female / Male / Prefer not to disclose (any answer to the gender question other than female or male).</dd><dt>A / YA</dt><dd>Adolescents / Young Adults, the two age groups of the study protocol.</dd><dt>Study arm (NF / F)</dt><dd>The randomised group of the participant: No feedback (NF) or Feedback (F).</dd><dt>*</dt><dd>Participants without a study arm (not randomised, or not in the demographics file).</dd><dt>SD</dt><dd>Standard deviation: how much the participants' values spread around the average.</dd><dt>Module</dt><dd>The set of the module's sublevels analysed by the DSS, chosen by the clinicians.</dd><dt>Small groups</dt><dd>Groups of fewer than 5 participants, pooled and never shown one by one.</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+
+<div class="card page-toolbar">
+  <a class="button button--nav" href="home.html">← Back to dashboard selection</a>
+</div>
+
+
+
+
+
+
+<!-- Tabs, in the order of the questions the dashboard answers -->
+<div class="tabs" role="tablist" data-tabs>
+  <button type="button" role="tab" data-tab="cohort">Cohort description</button>
+  <button type="button" role="tab" data-tab="mood">Mood exploration across the cohort</button>
+  <button type="button" role="tab" data-tab="country">Distribution by country</button>
+  <button type="button" role="tab" data-tab="game">Game engagement</button>
+</div>
+
+<!-- ============================ TAB 1: COHORT DESCRIPTION ============================ -->
+<section class="tab-panel" data-tab-panel="cohort" role="tabpanel">
+  <div class="card">
+    <div class="kpi-grid">
+      
+        <div class="kpi">
+          <div class="kpi__label">Participants</div>
+          
+            <div class="kpi__value">700</div>
+            <div class="kpi__note">one per participant and sequence</div>
+          
+        </div>
+      
+        <div class="kpi">
+          <div class="kpi__label">Countries</div>
+          
+            <div class="kpi__value">7</div>
+            <div class="kpi__note">Cyprus, Germany, Italy, Poland, Slovenia, Spain, United Kingdom</div>
+          
+        </div>
+      
+        <div class="kpi">
+          <div class="kpi__label">Gender</div>
+          
+            <ul class="kpi__lines"><li>379 females (54%)</li><li>321 males (46%)</li></ul>
+          
+        </div>
+      
+        <div class="kpi">
+          <div class="kpi__label">Age groups</div>
+          
+            <ul class="kpi__lines"><li>44 Adolescents (6%)</li><li>43 Young Adults (6%)</li><li>277 17+ (40%)</li><li>336 &lt;17 (48%)</li></ul>
+          
+        </div>
+      
+        <div class="kpi">
+          <div class="kpi__label">Study arms (randomisation)</div>
+          
+            <ul class="kpi__lines"><li>325 No feedback (46%)</li><li>375 Feedback (54%)</li></ul>
+          
+        </div>
+      
+    </div>
+  </div>
+  
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="h2-inline">Are the study arms alike?</h2>
+        <div class="chart-subtitle">Participants of each arm by country, age group and gender: number and % of the arm. Counts only, no tests.</div>
+      </div>
+      
+<div class="help-buttons help-buttons--md">
+  <div class="help">
+    <button type="button" class="help-btn help-btn--info" data-help-toggle
+            aria-label="Show the explanation" aria-expanded="false" aria-controls="help-balance-info">
+      <span aria-hidden="true">i</span>
+    </button>
+    <div class="help-pop help-pop--info" id="help-balance-info" role="dialog" aria-label="Explanation" hidden>
+      <div class="help-pop__title">ⓘ About this view</div>
+      <div class="help-pop__body">The cohort was randomised into two arms: Feedback and No feedback. For each arm, how many participants come from each country, age group and gender, and their share of the arm.<br><br>- Counts only, no tests: with randomisation, differences at the start are due to chance (CONSORT). What matters is whether a difference is large enough to keep in mind.<br>- Column *: participants without a study arm (not randomised, or not in the demographics file), number only.<br></div>
+    </div>
+  </div>
+</div>
+
+    </div>
+    <div class="balance-grid">
+      
+      <table class="balance">
+        <caption>Country</caption>
+        <thead><tr><th></th><th>No feedback<br><span class="small">N = 325</span></th><th>Feedback<br><span class="small">N = 375</span></th></tr></thead>
+        <tbody>
+          <tr><td>Cyprus</td><td>58 (18%)</td><td>42 (11%)</td></tr><tr><td>Germany</td><td>51 (16%)</td><td>49 (13%)</td></tr><tr><td>Italy</td><td>40 (12%)</td><td>60 (16%)</td></tr><tr><td>Poland</td><td>24 (7%)</td><td>76 (20%)</td></tr><tr><td>Slovenia</td><td>63 (19%)</td><td>37 (10%)</td></tr><tr><td>Spain</td><td>48 (15%)</td><td>52 (14%)</td></tr><tr><td>United Kingdom</td><td>41 (13%)</td><td>59 (16%)</td></tr>
+        </tbody>
+      </table>
+      
+      <table class="balance">
+        <caption>Age group</caption>
+        <thead><tr><th></th><th>No feedback<br><span class="small">N = 325</span></th><th>Feedback<br><span class="small">N = 375</span></th></tr></thead>
+        <tbody>
+          <tr><td>Adolescents</td><td>21 (6%)</td><td>23 (6%)</td></tr><tr><td>Young Adults</td><td>20 (6%)</td><td>23 (6%)</td></tr><tr><td>17+</td><td>122 (38%)</td><td>155 (41%)</td></tr><tr><td>&lt;17</td><td>162 (50%)</td><td>174 (46%)</td></tr>
+        </tbody>
+      </table>
+      
+      <table class="balance">
+        <caption>Gender</caption>
+        <thead><tr><th></th><th>No feedback<br><span class="small">N = 325</span></th><th>Feedback<br><span class="small">N = 375</span></th></tr></thead>
+        <tbody>
+          <tr><td>female</td><td>189 (58%)</td><td>190 (51%)</td></tr><tr><td>male</td><td>136 (42%)</td><td>185 (49%)</td></tr>
+        </tbody>
+      </table>
+      
+    </div>
+    
+  </div>
+  
+</section>
+
+<!-- ============================ TAB 2: MOOD EXPLORATION ============================ -->
+<section class="tab-panel" data-tab-panel="mood" role="tabpanel" hidden>
+  <div class="card">
+<form class="picker" action="cohort_overview-overall_mood.html#mood" data-demo-action="/dashboards/cohort_overview#mood" method="get">
+  <label class="picker__label" for="var-select-mood">Mood shown</label>
+  <select class="picker__select" id="var-select-mood" name="target_var" onchange="this.form.submit()">
+    
+      <optgroup label="Overall">
+        
+          <option value="overall_mood" selected>overall mood</option>
+        
+      </optgroup>
+    
+      <optgroup label="Positive moods">
+        
+          <option value="happy" >happy</option>
+        
+          <option value="enthusiastic" >enthusiastic</option>
+        
+          <option value="relaxed" >relaxed</option>
+        
+          <option value="content" >content</option>
+        
+      </optgroup>
+    
+      <optgroup label="Negative moods">
+        
+          <option value="anxious" >anxious</option>
+        
+          <option value="irritated" >irritated</option>
+        
+          <option value="sad" >sad</option>
+        
+          <option value="insecure" >insecure</option>
+        
+      </optgroup>
+    
+  </select>
+  <span class="picker__hint">Overall mood, on the 7-point Likert scale rescaled to −3 to +3: −3 = negative mood, +3 = positive mood (the average of happy and sad, with sad reversed). Orange = better, blue = worse.</span>
+  <input type="hidden" name="levels" value="randomisation,age_group,gender,country"><input type="hidden" name="box_by" value="country"><input type="hidden" name="box_split" value="all">
+
+</form>
+</div>
+  <div class="ov-grid">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="h2-inline">Across Europe</h2>
+          <div class="chart-subtitle">What is the average overall mood in each country of the cohort?</div>
+        </div>
+        
+<div class="help-buttons help-buttons--md">
+  <div class="help">
+    <button type="button" class="help-btn help-btn--info" data-help-toggle
+            aria-label="Show the explanation" aria-expanded="false" aria-controls="help-map-info">
+      <span aria-hidden="true">i</span>
+    </button>
+    <div class="help-pop help-pop--info" id="help-map-info" role="dialog" aria-label="Explanation" hidden>
+      <div class="help-pop__title">ⓘ About this view</div>
+      <div class="help-pop__body">Each country is coloured by the cohort's average of the selected mood: orange = better, white = middle, blue = worse. Countries not in the study have no fill.<br><br>- Hover a country: participants with sufficient ESM data (N), gender distribution (F / M / PND), age distribution (A / YA), average mood (SD). Groups of fewer than 5 read "<5".<br>- The selected participant's country has a thicker outline.<br></div>
+    </div>
+  </div>
+</div>
+
+      </div>
+      <div class="result"><div>                            <div id="ov-map" class="plotly-graph-div" style="height:520px; width:100%;"></div>            <script type="text/javascript">                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("ov-map")) {                    Plotly.newPlot(                        "ov-map",                        [{"colorbar":{"len":0.75,"thickness":12,"ticktext":["\u22123 \u00b7 worse","0","+3 \u00b7 better"],"tickvals":[-3,0,3]},"colorscale":[[0.0,"rgba(0, 114, 178, 1.0)"],[0.5,"rgba(255, 255, 255, 1.0)"],[1.0,"rgba(232, 137, 12, 1.0)"]],"hoverlabel":{"font":{"family":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}},"hovertemplate":"%{text}\u003cextra\u003e\u003c\u002fextra\u003e","locationmode":"ISO-3","locations":["CYP","DEU","ITA","POL","SVN","ESP","GBR"],"marker":{"line":{"color":"white","width":0.6}},"text":["\u003cb\u003eCyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;with&nbsp;sufficient&nbsp;ESM&nbsp;data&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eGender&nbsp;distribution&nbsp;(F&nbsp;\u002f&nbsp;M&nbsp;\u002f&nbsp;PND)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eF 54 \u00b7 M 46\u003c\u002fb\u003e\u003cbr\u003eAge&nbsp;distribution&nbsp;(A&nbsp;\u002f&nbsp;YA)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eA 9 \u00b7 YA \u003c5 \u00b7 17+ 39 \u00b7 \u003c17 49\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.59 (0.83)\u003c\u002fb\u003e","\u003cb\u003eGermany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;with&nbsp;sufficient&nbsp;ESM&nbsp;data&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eGender&nbsp;distribution&nbsp;(F&nbsp;\u002f&nbsp;M&nbsp;\u002f&nbsp;PND)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eF 50 \u00b7 M 50\u003c\u002fb\u003e\u003cbr\u003eAge&nbsp;distribution&nbsp;(A&nbsp;\u002f&nbsp;YA)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eA 5 \u00b7 YA 8 \u00b7 17+ 32 \u00b7 \u003c17 55\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.87 (0.67)\u003c\u002fb\u003e","\u003cb\u003eItaly\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;with&nbsp;sufficient&nbsp;ESM&nbsp;data&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eGender&nbsp;distribution&nbsp;(F&nbsp;\u002f&nbsp;M&nbsp;\u002f&nbsp;PND)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eF 55 \u00b7 M 45\u003c\u002fb\u003e\u003cbr\u003eAge&nbsp;distribution&nbsp;(A&nbsp;\u002f&nbsp;YA)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eA 7 \u00b7 YA 6 \u00b7 17+ 39 \u00b7 \u003c17 48\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e-0.05 (0.85)\u003c\u002fb\u003e","\u003cb\u003ePoland\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;with&nbsp;sufficient&nbsp;ESM&nbsp;data&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eGender&nbsp;distribution&nbsp;(F&nbsp;\u002f&nbsp;M&nbsp;\u002f&nbsp;PND)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eF 60 \u00b7 M 40\u003c\u002fb\u003e\u003cbr\u003eAge&nbsp;distribution&nbsp;(A&nbsp;\u002f&nbsp;YA)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eA 6 \u00b7 YA 6 \u00b7 17+ 38 \u00b7 \u003c17 50\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.72 (0.66)\u003c\u002fb\u003e","\u003cb\u003eSlovenia\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;with&nbsp;sufficient&nbsp;ESM&nbsp;data&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eGender&nbsp;distribution&nbsp;(F&nbsp;\u002f&nbsp;M&nbsp;\u002f&nbsp;PND)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eF 62 \u00b7 M 38\u003c\u002fb\u003e\u003cbr\u003eAge&nbsp;distribution&nbsp;(A&nbsp;\u002f&nbsp;YA)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eA 5 \u00b7 YA 7 \u00b7 17+ 41 \u00b7 \u003c17 47\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.73 (0.88)\u003c\u002fb\u003e","\u003cb\u003eSpain\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;with&nbsp;sufficient&nbsp;ESM&nbsp;data&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eGender&nbsp;distribution&nbsp;(F&nbsp;\u002f&nbsp;M&nbsp;\u002f&nbsp;PND)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eF 50 \u00b7 M 50\u003c\u002fb\u003e\u003cbr\u003eAge&nbsp;distribution&nbsp;(A&nbsp;\u002f&nbsp;YA)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eA 8 \u00b7 YA 5 \u00b7 17+ 44 \u00b7 \u003c17 43\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.49 (0.94)\u003c\u002fb\u003e","\u003cb\u003eUnited Kingdom\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;with&nbsp;sufficient&nbsp;ESM&nbsp;data&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eGender&nbsp;distribution&nbsp;(F&nbsp;\u002f&nbsp;M&nbsp;\u002f&nbsp;PND)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eF 48 \u00b7 M 52\u003c\u002fb\u003e\u003cbr\u003eAge&nbsp;distribution&nbsp;(A&nbsp;\u002f&nbsp;YA)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003eA \u003c5 \u00b7 YA 8 \u00b7 17+ 44 \u00b7 \u003c17 44\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.42 (0.77)\u003c\u002fb\u003e"],"z":{"dtype":"f8","bdata":"CNejcD0K4z+AlUOLbOfrP4BBYOXQIqu\u002fuPP91Hjp5j8wCKwcWmTnPwBWDi2ynd8\u002fQLTIdr6f2j8="},"zmax":3,"zmin":-3,"type":"choropleth"},{"colorscale":[[0,"rgba(0,0,0,0)"],[1,"rgba(0,0,0,0)"]],"hoverinfo":"skip","locationmode":"ISO-3","locations":["ITA"],"marker":{"line":{"color":"white","width":3}},"showscale":false,"z":[0],"type":"choropleth"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left","font":{"size":15}},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"geo":{"projection":{"type":"mercator"},"lonaxis":{"range":[-12,36]},"lataxis":{"range":[33,61]},"scope":"world","resolution":50,"showframe":false,"showcoastlines":true,"coastlinecolor":"#8C8C8C","coastlinewidth":0.5,"showland":true,"landcolor":"rgba(0,0,0,0)","showcountries":true,"countrycolor":"#8C8C8C","countrywidth":0.5,"showlakes":false,"bgcolor":"rgba(0,0,0,0)"},"font":{"color":"white","size":12},"margin":{"l":10,"r":10,"t":10,"b":10},"hoverlabel":{"font":{"color":"#000000"},"bgcolor":"#ffffff","bordercolor":"#444"},"height":520,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)"},                        {"displaylogo": false, "responsive": true, "topojsonURL": "../../static/topojson/"}                    )                };            </script>        </div></div>
+      
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="h2-inline">How is the cohort composed?</h2>
+          <div class="chart-subtitle">Size is proportional to the share of participants. Colour shows the average overall mood.</div>
+        </div>
+        
+<div class="help-buttons help-buttons--md">
+  <div class="help">
+    <button type="button" class="help-btn help-btn--info" data-help-toggle
+            aria-label="Show the explanation" aria-expanded="false" aria-controls="help-treemap-info">
+      <span aria-hidden="true">i</span>
+    </button>
+    <div class="help-pop help-pop--info" id="help-treemap-info" role="dialog" aria-label="Explanation" hidden>
+      <div class="help-pop__title">ⓘ About this view</div>
+      <div class="help-pop__body">How the participants are distributed over the groups. Each box is a group (for example: Feedback › Adolescents › female › Italy); its size is proportional to the number of participants.<br><br>- Nesting: by default study arm › age group › gender › country. Drag the four boxes above the chart (or use ‹ ›) to change the order: the first is the outermost grouping.<br>- Colour: the group's average of the selected mood (orange = better, white = middle, blue = worse).<br>- Grey "small groups": groups of fewer than 5 participants, or without a value for a grouping, pooled (never shown one by one).<br>- Hover a box for N and the average mood (SD); click a box to zoom into it.<br></div>
+    </div>
+  </div>
+</div>
+
+      </div>
+      
+      <form class="levels" action="cohort_overview-overall_mood.html#mood" data-demo-action="/dashboards/cohort_overview#mood" method="get" id="levelsForm">
+        <span class="levels__label">Nesting, outermost first:</span>
+        <ol class="levels__list" id="levelsList">
+          
+          <li class="levels__chip" draggable="true" data-key="randomisation">
+            <span class="levels__grip" aria-hidden="true">⋮⋮</span>Study arm
+            <button type="button" class="levels__move" data-move="-1" aria-label="Move Study arm outwards" disabled>‹</button>
+            <button type="button" class="levels__move" data-move="1" aria-label="Move Study arm inwards" >›</button>
+          </li>
+          
+          <li class="levels__chip" draggable="true" data-key="age_group">
+            <span class="levels__grip" aria-hidden="true">⋮⋮</span>Age group
+            <button type="button" class="levels__move" data-move="-1" aria-label="Move Age group outwards" >‹</button>
+            <button type="button" class="levels__move" data-move="1" aria-label="Move Age group inwards" >›</button>
+          </li>
+          
+          <li class="levels__chip" draggable="true" data-key="gender">
+            <span class="levels__grip" aria-hidden="true">⋮⋮</span>Gender
+            <button type="button" class="levels__move" data-move="-1" aria-label="Move Gender outwards" >‹</button>
+            <button type="button" class="levels__move" data-move="1" aria-label="Move Gender inwards" >›</button>
+          </li>
+          
+          <li class="levels__chip" draggable="true" data-key="country">
+            <span class="levels__grip" aria-hidden="true">⋮⋮</span>Country
+            <button type="button" class="levels__move" data-move="-1" aria-label="Move Country outwards" >‹</button>
+            <button type="button" class="levels__move" data-move="1" aria-label="Move Country inwards" disabled>›</button>
+          </li>
+          
+        </ol>
+        <span class="levels__hint">Drag a box, or use ‹ ›, to change which grouping contains which (the tree map is redrawn).</span>
+        <input type="hidden" name="levels" id="levelsInput" value="randomisation,age_group,gender,country">
+        <input type="hidden" name="box_by" value="country"><input type="hidden" name="box_split" value="all"><input type="hidden" name="target_var" value="overall_mood">
+
+      </form>
+      
+      <div class="result"><div>                            <div id="ov-treemap" class="plotly-graph-div" style="height:560px; width:100%;"></div>            <script type="text/javascript">                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("ov-treemap")) {                    Plotly.newPlot(                        "ov-treemap",                        [{"branchvalues":"total","customdata":["\u003cb\u003eFeedback\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e375\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.57 (0.74)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e155\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.60 (0.78)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a female\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e71\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.57 (0.82)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a female \u203a Cyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e9\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.14 (0.75)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a female \u203a Germany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e8\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.95 (0.63)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a female \u203a Italy\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e10\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.41 (0.83)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a female \u203a Poland\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e17\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.72 (0.72)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a female \u203a Slovenia\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e8\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.69 (0.80)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a female \u203a Spain\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e9\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.21 (0.93)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a female \u203a United Kingdom\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e10\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.78 (1.01)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a male\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e84\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.63 (0.73)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a male \u203a Cyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e9\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.80 (0.78)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a male \u203a Germany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e9\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+1.08 (0.52)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a male \u203a Italy\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e14\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.01 (0.67)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a male \u203a Poland\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e11\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.86 (0.56)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a male \u203a Slovenia\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e9\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+1.04 (0.87)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a male \u203a Spain\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e16\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.33 (0.52)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a 17+ \u203a male \u203a United Kingdom\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e16\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.74 (0.72)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e174\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.53 (0.73)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a female\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e95\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.53 (0.72)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a female \u203a Cyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e9\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.24 (0.92)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a female \u203a Germany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e14\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.93 (0.53)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a female \u203a Italy\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e15\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e-0.03 (0.80)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a female \u203a Poland\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e23\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.74 (0.55)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a female \u203a Slovenia\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e12\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.76 (0.69)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a female \u203a Spain\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e10\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.39 (0.68)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a female \u203a United Kingdom\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e12\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.44 (0.58)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a male\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e79\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.53 (0.74)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a male \u203a Cyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e10\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.43 (0.73)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a male \u203a Germany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e12\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.65 (0.62)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a male \u203a Italy\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e13\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.10 (0.43)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a male \u203a Poland\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e16\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.68 (0.73)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a male \u203a Spain\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e10\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.67 (0.52)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a male \u203a United Kingdom\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e14\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.42 (0.99)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a \u003c17 \u203a male \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e4\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e","\u003cb\u003eFeedback \u203a Adolescents\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e23\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.73 (0.64)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a Adolescents \u203a female\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e12\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.79 (0.68)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a Adolescents \u203a female \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e12\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e","\u003cb\u003eFeedback \u203a Adolescents \u203a male\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e11\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.66 (0.62)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a Adolescents \u203a male \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e11\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e","\u003cb\u003eFeedback \u203a Young Adults\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e23\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.52 (0.73)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a Young Adults \u203a female\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e12\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.68 (0.67)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a Young Adults \u203a female \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e12\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e","\u003cb\u003eFeedback \u203a Young Adults \u203a male\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e11\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.35 (0.80)\u003c\u002fb\u003e","\u003cb\u003eFeedback \u203a Young Adults \u203a male \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e11\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e","\u003cb\u003eNo feedback\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e325\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.50 (0.96)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e122\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.52 (0.97)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a female\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e73\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.53 (0.98)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a female \u203a Cyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e11\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.76 (0.91)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a female \u203a Germany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e8\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.97 (0.79)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a female \u203a Italy\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e10\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e-0.20 (1.21)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a female \u203a Poland\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e7\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.90 (0.70)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a female \u203a Slovenia\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e15\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.66 (0.86)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a female \u203a Spain\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e10\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.64 (1.21)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a female \u203a United Kingdom\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e12\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.17 (0.79)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a male\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e49\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.49 (0.96)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a male \u203a Cyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e10\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.55 (0.90)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a male \u203a Germany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e7\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.93 (0.94)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a male \u203a Italy\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e5\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.19 (0.77)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a male \u203a Slovenia\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e9\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.51 (1.22)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a male \u203a Spain\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e9\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.74 (1.16)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a male \u203a United Kingdom\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e6\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.00 (0.42)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a 17+ \u203a male \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e3\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e","\u003cb\u003eNo feedback \u203a \u003c17\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e162\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.51 (0.97)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a female\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e92\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.56 (0.92)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a female \u203a Cyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e16\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.79 (0.69)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a female \u203a Germany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e15\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.84 (0.75)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a female \u203a Italy\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e13\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e-0.38 (1.05)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a female \u203a Poland\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e7\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.81 (0.26)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a female \u203a Slovenia\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e20\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.74 (0.88)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a female \u203a Spain\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e14\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.64 (1.12)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a female \u203a United Kingdom\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e7\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.21 (0.61)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a male\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e70\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.45 (1.04)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a male \u203a Cyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e14\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.75 (1.01)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a male \u203a Germany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e14\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.92 (0.47)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a male \u203a Italy\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e7\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e-0.66 (0.94)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a male \u203a Slovenia\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e11\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.68 (1.08)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a male \u203a Spain\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e9\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.24 (1.47)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a male \u203a United Kingdom\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e11\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.11 (0.63)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a \u003c17 \u203a male \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e4\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e","\u003cb\u003eNo feedback \u203a Adolescents\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e21\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.56 (0.74)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a Adolescents \u203a female\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e17\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.36 (0.66)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a Adolescents \u203a female \u203a Cyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e5\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.86 (0.64)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a Adolescents \u203a female \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e12\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e","\u003cb\u003eNo feedback \u203a Adolescents \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e4\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e","\u003cb\u003eNo feedback \u203a Young Adults\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e20\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.32 (1.03)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a Young Adults \u203a female\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e7\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.04 (1.11)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a Young Adults \u203a female \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e7\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e","\u003cb\u003eNo feedback \u203a Young Adults \u203a male\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e13\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.48 (1.00)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a Young Adults \u203a male \u203a Germany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e5\u003c\u002fb\u003e\u003cbr\u003eAvg&nbsp;overall&nbsp;mood&nbsp;(SD)&nbsp;&nbsp;\u003cb\u003e+0.35 (1.22)\u003c\u002fb\u003e","\u003cb\u003eNo feedback \u203a Young Adults \u203a male \u203a small groups\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;\u003cb\u003e8\u003c\u002fb\u003e\u003cbr\u003e\u003ci\u003eGroups of fewer than 5 participants or without a value, pooled (not shown one by one)\u003c\u002fi\u003e"],"hoverlabel":{"font":{"family":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}},"hovertemplate":"%{customdata}\u003cextra\u003e\u003c\u002fextra\u003e","ids":["randomisation=f","randomisation=f\u002fage_group=17+","randomisation=f\u002fage_group=17+\u002fgender=female","randomisation=f\u002fage_group=17+\u002fgender=female\u002fcountry=Cyprus","randomisation=f\u002fage_group=17+\u002fgender=female\u002fcountry=Germany","randomisation=f\u002fage_group=17+\u002fgender=female\u002fcountry=Italy","randomisation=f\u002fage_group=17+\u002fgender=female\u002fcountry=Poland","randomisation=f\u002fage_group=17+\u002fgender=female\u002fcountry=Slovenia","randomisation=f\u002fage_group=17+\u002fgender=female\u002fcountry=Spain","randomisation=f\u002fage_group=17+\u002fgender=female\u002fcountry=United Kingdom","randomisation=f\u002fage_group=17+\u002fgender=male","randomisation=f\u002fage_group=17+\u002fgender=male\u002fcountry=Cyprus","randomisation=f\u002fage_group=17+\u002fgender=male\u002fcountry=Germany","randomisation=f\u002fage_group=17+\u002fgender=male\u002fcountry=Italy","randomisation=f\u002fage_group=17+\u002fgender=male\u002fcountry=Poland","randomisation=f\u002fage_group=17+\u002fgender=male\u002fcountry=Slovenia","randomisation=f\u002fage_group=17+\u002fgender=male\u002fcountry=Spain","randomisation=f\u002fage_group=17+\u002fgender=male\u002fcountry=United Kingdom","randomisation=f\u002fage_group=\u003c17","randomisation=f\u002fage_group=\u003c17\u002fgender=female","randomisation=f\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Cyprus","randomisation=f\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Germany","randomisation=f\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Italy","randomisation=f\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Poland","randomisation=f\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Slovenia","randomisation=f\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Spain","randomisation=f\u002fage_group=\u003c17\u002fgender=female\u002fcountry=United Kingdom","randomisation=f\u002fage_group=\u003c17\u002fgender=male","randomisation=f\u002fage_group=\u003c17\u002fgender=male\u002fcountry=Cyprus","randomisation=f\u002fage_group=\u003c17\u002fgender=male\u002fcountry=Germany","randomisation=f\u002fage_group=\u003c17\u002fgender=male\u002fcountry=Italy","randomisation=f\u002fage_group=\u003c17\u002fgender=male\u002fcountry=Poland","randomisation=f\u002fage_group=\u003c17\u002fgender=male\u002fcountry=Spain","randomisation=f\u002fage_group=\u003c17\u002fgender=male\u002fcountry=United Kingdom","randomisation=f\u002fage_group=\u003c17\u002fgender=male\u002fsmall","randomisation=f\u002fage_group=Adolescent","randomisation=f\u002fage_group=Adolescent\u002fgender=female","randomisation=f\u002fage_group=Adolescent\u002fgender=female\u002fsmall","randomisation=f\u002fage_group=Adolescent\u002fgender=male","randomisation=f\u002fage_group=Adolescent\u002fgender=male\u002fsmall","randomisation=f\u002fage_group=Young Adult","randomisation=f\u002fage_group=Young Adult\u002fgender=female","randomisation=f\u002fage_group=Young Adult\u002fgender=female\u002fsmall","randomisation=f\u002fage_group=Young Adult\u002fgender=male","randomisation=f\u002fage_group=Young Adult\u002fgender=male\u002fsmall","randomisation=nf","randomisation=nf\u002fage_group=17+","randomisation=nf\u002fage_group=17+\u002fgender=female","randomisation=nf\u002fage_group=17+\u002fgender=female\u002fcountry=Cyprus","randomisation=nf\u002fage_group=17+\u002fgender=female\u002fcountry=Germany","randomisation=nf\u002fage_group=17+\u002fgender=female\u002fcountry=Italy","randomisation=nf\u002fage_group=17+\u002fgender=female\u002fcountry=Poland","randomisation=nf\u002fage_group=17+\u002fgender=female\u002fcountry=Slovenia","randomisation=nf\u002fage_group=17+\u002fgender=female\u002fcountry=Spain","randomisation=nf\u002fage_group=17+\u002fgender=female\u002fcountry=United Kingdom","randomisation=nf\u002fage_group=17+\u002fgender=male","randomisation=nf\u002fage_group=17+\u002fgender=male\u002fcountry=Cyprus","randomisation=nf\u002fage_group=17+\u002fgender=male\u002fcountry=Germany","randomisation=nf\u002fage_group=17+\u002fgender=male\u002fcountry=Italy","randomisation=nf\u002fage_group=17+\u002fgender=male\u002fcountry=Slovenia","randomisation=nf\u002fage_group=17+\u002fgender=male\u002fcountry=Spain","randomisation=nf\u002fage_group=17+\u002fgender=male\u002fcountry=United Kingdom","randomisation=nf\u002fage_group=17+\u002fgender=male\u002fsmall","randomisation=nf\u002fage_group=\u003c17","randomisation=nf\u002fage_group=\u003c17\u002fgender=female","randomisation=nf\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Cyprus","randomisation=nf\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Germany","randomisation=nf\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Italy","randomisation=nf\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Poland","randomisation=nf\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Slovenia","randomisation=nf\u002fage_group=\u003c17\u002fgender=female\u002fcountry=Spain","randomisation=nf\u002fage_group=\u003c17\u002fgender=female\u002fcountry=United Kingdom","randomisation=nf\u002fage_group=\u003c17\u002fgender=male","randomisation=nf\u002fage_group=\u003c17\u002fgender=male\u002fcountry=Cyprus","randomisation=nf\u002fage_group=\u003c17\u002fgender=male\u002fcountry=Germany","randomisation=nf\u002fage_group=\u003c17\u002fgender=male\u002fcountry=Italy","randomisation=nf\u002fage_group=\u003c17\u002fgender=male\u002fcountry=Slovenia","randomisation=nf\u002fage_group=\u003c17\u002fgender=male\u002fcountry=Spain","randomisation=nf\u002fage_group=\u003c17\u002fgender=male\u002fcountry=United Kingdom","randomisation=nf\u002fage_group=\u003c17\u002fgender=male\u002fsmall","randomisation=nf\u002fage_group=Adolescent","randomisation=nf\u002fage_group=Adolescent\u002fgender=female","randomisation=nf\u002fage_group=Adolescent\u002fgender=female\u002fcountry=Cyprus","randomisation=nf\u002fage_group=Adolescent\u002fgender=female\u002fsmall","randomisation=nf\u002fage_group=Adolescent\u002fsmall","randomisation=nf\u002fage_group=Young Adult","randomisation=nf\u002fage_group=Young Adult\u002fgender=female","randomisation=nf\u002fage_group=Young Adult\u002fgender=female\u002fsmall","randomisation=nf\u002fage_group=Young Adult\u002fgender=male","randomisation=nf\u002fage_group=Young Adult\u002fgender=male\u002fcountry=Germany","randomisation=nf\u002fage_group=Young Adult\u002fgender=male\u002fsmall"],"labels":["Feedback","17+","female","Cyprus","Germany","Italy","Poland","Slovenia","Spain","United Kingdom","male","Cyprus","Germany","Italy","Poland","Slovenia","Spain","United Kingdom","\u003c17","female","Cyprus","Germany","Italy","Poland","Slovenia","Spain","United Kingdom","male","Cyprus","Germany","Italy","Poland","Spain","United Kingdom","small groups","Adolescents","female","small groups","male","small groups","Young Adults","female","small groups","male","small groups","No feedback","17+","female","Cyprus","Germany","Italy","Poland","Slovenia","Spain","United Kingdom","male","Cyprus","Germany","Italy","Slovenia","Spain","United Kingdom","small groups","\u003c17","female","Cyprus","Germany","Italy","Poland","Slovenia","Spain","United Kingdom","male","Cyprus","Germany","Italy","Slovenia","Spain","United Kingdom","small groups","Adolescents","female","Cyprus","small groups","small groups","Young Adults","female","small groups","male","Germany","small groups"],"marker":{"colors":["rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(254, 249, 243, 1.00)","rgba(248, 218, 178, 1.00)","rgba(252, 239, 221, 1.00)","rgba(249, 227, 197, 1.00)","rgba(250, 228, 199, 1.00)","rgba(253, 247, 238, 1.00)","rgba(249, 224, 191, 1.00)","rgba(0,0,0,0)","rgba(249, 223, 190, 1.00)","rgba(247, 213, 168, 1.00)","rgba(255, 255, 254, 1.00)","rgba(248, 221, 185, 1.00)","rgba(247, 214, 171, 1.00)","rgba(252, 242, 228, 1.00)","rgba(249, 226, 195, 1.00)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(253, 246, 236, 1.00)","rgba(248, 218, 179, 1.00)","rgba(252, 253, 254, 1.00)","rgba(249, 226, 195, 1.00)","rgba(249, 225, 194, 1.00)","rgba(252, 240, 223, 1.00)","rgba(252, 238, 219, 1.00)","rgba(0,0,0,0)","rgba(252, 238, 220, 1.00)","rgba(250, 229, 202, 1.00)","rgba(254, 251, 247, 1.00)","rgba(250, 228, 200, 1.00)","rgba(250, 229, 201, 1.00)","rgba(252, 238, 221, 1.00)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(249, 225, 193, 1.00)","rgba(248, 217, 177, 1.00)","rgba(238, 246, 250, 1.00)","rgba(248, 219, 182, 1.00)","rgba(250, 229, 202, 1.00)","rgba(250, 230, 203, 1.00)","rgba(254, 248, 241, 1.00)","rgba(0,0,0,0)","rgba(251, 233, 211, 1.00)","rgba(248, 219, 180, 1.00)","rgba(254, 248, 240, 1.00)","rgba(251, 235, 214, 1.00)","rgba(249, 226, 195, 1.00)","rgba(255, 255, 255, 1.00)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(249, 224, 191, 1.00)","rgba(249, 222, 187, 1.00)","rgba(223, 237, 245, 1.00)","rgba(249, 223, 189, 1.00)","rgba(249, 226, 195, 1.00)","rgba(250, 230, 203, 1.00)","rgba(253, 247, 238, 1.00)","rgba(0,0,0,0)","rgba(249, 225, 194, 1.00)","rgba(248, 219, 180, 1.00)","rgba(199, 224, 238, 1.00)","rgba(250, 228, 200, 1.00)","rgba(253, 245, 235, 1.00)","rgba(254, 251, 246, 1.00)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(248, 221, 185, 1.00)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(0,0,0,0)","rgba(252, 241, 226, 1.00)","rgba(0,0,0,0)"],"depthfade":false,"line":{"color":"#8C8C8C","width":1}},"parents":["","randomisation=f","randomisation=f\u002fage_group=17+","randomisation=f\u002fage_group=17+\u002fgender=female","randomisation=f\u002fage_group=17+\u002fgender=female","randomisation=f\u002fage_group=17+\u002fgender=female","randomisation=f\u002fage_group=17+\u002fgender=female","randomisation=f\u002fage_group=17+\u002fgender=female","randomisation=f\u002fage_group=17+\u002fgender=female","randomisation=f\u002fage_group=17+\u002fgender=female","randomisation=f\u002fage_group=17+","randomisation=f\u002fage_group=17+\u002fgender=male","randomisation=f\u002fage_group=17+\u002fgender=male","randomisation=f\u002fage_group=17+\u002fgender=male","randomisation=f\u002fage_group=17+\u002fgender=male","randomisation=f\u002fage_group=17+\u002fgender=male","randomisation=f\u002fage_group=17+\u002fgender=male","randomisation=f\u002fage_group=17+\u002fgender=male","randomisation=f","randomisation=f\u002fage_group=\u003c17","randomisation=f\u002fage_group=\u003c17\u002fgender=female","randomisation=f\u002fage_group=\u003c17\u002fgender=female","randomisation=f\u002fage_group=\u003c17\u002fgender=female","randomisation=f\u002fage_group=\u003c17\u002fgender=female","randomisation=f\u002fage_group=\u003c17\u002fgender=female","randomisation=f\u002fage_group=\u003c17\u002fgender=female","randomisation=f\u002fage_group=\u003c17\u002fgender=female","randomisation=f\u002fage_group=\u003c17","randomisation=f\u002fage_group=\u003c17\u002fgender=male","randomisation=f\u002fage_group=\u003c17\u002fgender=male","randomisation=f\u002fage_group=\u003c17\u002fgender=male","randomisation=f\u002fage_group=\u003c17\u002fgender=male","randomisation=f\u002fage_group=\u003c17\u002fgender=male","randomisation=f\u002fage_group=\u003c17\u002fgender=male","randomisation=f\u002fage_group=\u003c17\u002fgender=male","randomisation=f","randomisation=f\u002fage_group=Adolescent","randomisation=f\u002fage_group=Adolescent\u002fgender=female","randomisation=f\u002fage_group=Adolescent","randomisation=f\u002fage_group=Adolescent\u002fgender=male","randomisation=f","randomisation=f\u002fage_group=Young Adult","randomisation=f\u002fage_group=Young Adult\u002fgender=female","randomisation=f\u002fage_group=Young Adult","randomisation=f\u002fage_group=Young Adult\u002fgender=male","","randomisation=nf","randomisation=nf\u002fage_group=17+","randomisation=nf\u002fage_group=17+\u002fgender=female","randomisation=nf\u002fage_group=17+\u002fgender=female","randomisation=nf\u002fage_group=17+\u002fgender=female","randomisation=nf\u002fage_group=17+\u002fgender=female","randomisation=nf\u002fage_group=17+\u002fgender=female","randomisation=nf\u002fage_group=17+\u002fgender=female","randomisation=nf\u002fage_group=17+\u002fgender=female","randomisation=nf\u002fage_group=17+","randomisation=nf\u002fage_group=17+\u002fgender=male","randomisation=nf\u002fage_group=17+\u002fgender=male","randomisation=nf\u002fage_group=17+\u002fgender=male","randomisation=nf\u002fage_group=17+\u002fgender=male","randomisation=nf\u002fage_group=17+\u002fgender=male","randomisation=nf\u002fage_group=17+\u002fgender=male","randomisation=nf\u002fage_group=17+\u002fgender=male","randomisation=nf","randomisation=nf\u002fage_group=\u003c17","randomisation=nf\u002fage_group=\u003c17\u002fgender=female","randomisation=nf\u002fage_group=\u003c17\u002fgender=female","randomisation=nf\u002fage_group=\u003c17\u002fgender=female","randomisation=nf\u002fage_group=\u003c17\u002fgender=female","randomisation=nf\u002fage_group=\u003c17\u002fgender=female","randomisation=nf\u002fage_group=\u003c17\u002fgender=female","randomisation=nf\u002fage_group=\u003c17\u002fgender=female","randomisation=nf\u002fage_group=\u003c17","randomisation=nf\u002fage_group=\u003c17\u002fgender=male","randomisation=nf\u002fage_group=\u003c17\u002fgender=male","randomisation=nf\u002fage_group=\u003c17\u002fgender=male","randomisation=nf\u002fage_group=\u003c17\u002fgender=male","randomisation=nf\u002fage_group=\u003c17\u002fgender=male","randomisation=nf\u002fage_group=\u003c17\u002fgender=male","randomisation=nf\u002fage_group=\u003c17\u002fgender=male","randomisation=nf","randomisation=nf\u002fage_group=Adolescent","randomisation=nf\u002fage_group=Adolescent\u002fgender=female","randomisation=nf\u002fage_group=Adolescent\u002fgender=female","randomisation=nf\u002fage_group=Adolescent","randomisation=nf","randomisation=nf\u002fage_group=Young Adult","randomisation=nf\u002fage_group=Young Adult\u002fgender=female","randomisation=nf\u002fage_group=Young Adult","randomisation=nf\u002fage_group=Young Adult\u002fgender=male","randomisation=nf\u002fage_group=Young Adult\u002fgender=male"],"pathbar":{"visible":false},"root":{"color":"rgba(0,0,0,0)"},"textfont":{"color":"white"},"values":{"dtype":"f8","bdata":"AAAAAABwd0AAAAAAAGBjQAAAAAAAwFFAAAAAAAAAIkAAAAAAAAAgQAAAAAAAACRAAAAAAAAAMUAAAAAAAAAgQAAAAAAAACJAAAAAAAAAJEAAAAAAAABVQAAAAAAAACJAAAAAAAAAIkAAAAAAAAAsQAAAAAAAACZAAAAAAAAAIkAAAAAAAAAwQAAAAAAAADBAAAAAAADAZUAAAAAAAMBXQAAAAAAAACJAAAAAAAAALEAAAAAAAAAuQAAAAAAAADdAAAAAAAAAKEAAAAAAAAAkQAAAAAAAAChAAAAAAADAU0AAAAAAAAAkQAAAAAAAAChAAAAAAAAAKkAAAAAAAAAwQAAAAAAAACRAAAAAAAAALEAAAAAAAAAQQAAAAAAAADdAAAAAAAAAKEAAAAAAAAAoQAAAAAAAACZAAAAAAAAAJkAAAAAAAAA3QAAAAAAAAChAAAAAAAAAKEAAAAAAAAAmQAAAAAAAACZAAAAAAABQdEAAAAAAAIBeQAAAAAAAQFJAAAAAAAAAJkAAAAAAAAAgQAAAAAAAACRAAAAAAAAAHEAAAAAAAAAuQAAAAAAAACRAAAAAAAAAKEAAAAAAAIBIQAAAAAAAACRAAAAAAAAAHEAAAAAAAAAUQAAAAAAAACJAAAAAAAAAIkAAAAAAAAAYQAAAAAAAAAhAAAAAAABAZEAAAAAAAABXQAAAAAAAADBAAAAAAAAALkAAAAAAAAAqQAAAAAAAABxAAAAAAAAANEAAAAAAAAAsQAAAAAAAABxAAAAAAACAUUAAAAAAAAAsQAAAAAAAACxAAAAAAAAAHEAAAAAAAAAmQAAAAAAAACJAAAAAAAAAJkAAAAAAAAAQQAAAAAAAADVAAAAAAAAAMUAAAAAAAAAUQAAAAAAAAChAAAAAAAAAEEAAAAAAAAA0QAAAAAAAABxAAAAAAAAAHEAAAAAAAAAqQAAAAAAAABRAAAAAAAAAIEA="},"type":"treemap"},{"hoverinfo":"skip","marker":{"cmax":3,"cmin":-3,"color":[0],"colorbar":{"len":0.75,"thickness":12,"ticktext":["\u22123 \u00b7 worse","0","+3 \u00b7 better"],"tickvals":[-3,0,3]},"colorscale":[[0.0,"rgba(0, 114, 178, 1.0)"],[0.5,"rgba(255, 255, 255, 1.0)"],[1.0,"rgba(232, 137, 12, 1.0)"]],"showscale":true},"mode":"markers","showlegend":false,"x":[null],"y":[null],"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left","font":{"size":15}},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"font":{"color":"white","size":12},"margin":{"t":10,"l":5,"r":5,"b":5},"hoverlabel":{"font":{"color":"#000000"},"bgcolor":"#ffffff","bordercolor":"#444"},"xaxis":{"visible":false},"yaxis":{"visible":false},"height":560,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)"},                        {"displaylogo": false, "responsive": true}                    )                };            </script>        </div></div>
+      
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TAB 3: DISTRIBUTION BY COUNTRY ============================ -->
+<section class="tab-panel" data-tab-panel="country" role="tabpanel" hidden>
+  <div class="card">
+<form class="picker" action="cohort_overview-overall_mood.html#country" data-demo-action="/dashboards/cohort_overview#country" method="get">
+  <label class="picker__label" for="var-select-country">Mood shown</label>
+  <select class="picker__select" id="var-select-country" name="target_var" onchange="this.form.submit()">
+    
+      <optgroup label="Overall">
+        
+          <option value="overall_mood" selected>overall mood</option>
+        
+      </optgroup>
+    
+      <optgroup label="Positive moods">
+        
+          <option value="happy" >happy</option>
+        
+          <option value="enthusiastic" >enthusiastic</option>
+        
+          <option value="relaxed" >relaxed</option>
+        
+          <option value="content" >content</option>
+        
+      </optgroup>
+    
+      <optgroup label="Negative moods">
+        
+          <option value="anxious" >anxious</option>
+        
+          <option value="irritated" >irritated</option>
+        
+          <option value="sad" >sad</option>
+        
+          <option value="insecure" >insecure</option>
+        
+      </optgroup>
+    
+  </select>
+  <span class="picker__hint">Overall mood, on the 7-point Likert scale rescaled to −3 to +3: −3 = negative mood, +3 = positive mood (the average of happy and sad, with sad reversed). Orange = better, blue = worse.</span>
+  <input type="hidden" name="levels" value="randomisation,age_group,gender,country"><input type="hidden" name="box_by" value="country"><input type="hidden" name="box_split" value="all">
+
+</form>
+</div>
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="h2-inline">Distribution by country: overall mood</h2>
+        <div class="chart-subtitle">Each box: the participants' own averages of overall mood in that group.</div>
+      </div>
+      
+<div class="help-buttons help-buttons--md">
+  <div class="help">
+    <button type="button" class="help-btn help-btn--info" data-help-toggle
+            aria-label="Show the explanation" aria-expanded="false" aria-controls="help-boxes-info">
+      <span aria-hidden="true">i</span>
+    </button>
+    <div class="help-pop help-pop--info" id="help-boxes-info" role="dialog" aria-label="Explanation" hidden>
+      <div class="help-pop__title">ⓘ About this view</div>
+      <div class="help-pop__body">Each box is a group of participants, from the cohort aggregates (no individual data of other sites).<br><br>- Boxes by: the groups on the horizontal axis (country, study arm, age group or gender).<br>- Within each box group: split each group further (All participants = one box per group).<br>- Box: whiskers = 5th to 95th percentile of the participants' averages; box = middle half; line = median; dashed line = mean. Colour = the group's average (as the map).<br>- Dots: the participants of your site only (shape and colour = gender); the large dot is the selected participant.<br>- Background: the better half (orange tint) and the worse half (blue tint).<br><br>Descriptive, between people: each value is a participant's average over the whole monitoring. A difference between groups (for example the study arms) is an association, not an effect of the feedback.<br></div>
+    </div>
+  </div>
+</div>
+
+    </div>
+    <form class="box-choice" action="cohort_overview-overall_mood.html#country" data-demo-action="/dashboards/cohort_overview#country" method="get">
+      <label>Boxes by
+        <select name="box_by" onchange="this.form.submit()">
+          <option value="country" selected>Country</option><option value="randomisation" >Study arm</option><option value="age_group" >Age group</option><option value="gender" >Gender</option>
+        </select>
+      </label>
+      <label>Within each box group
+        <select name="box_split" onchange="this.form.submit()">
+          <option value="all" selected>All participants</option><option value="randomisation" >Study arm</option><option value="age_group" >Age group</option><option value="gender" >Gender</option>
+        </select>
+      </label>
+      <input type="hidden" name="levels" value="randomisation,age_group,gender,country"><input type="hidden" name="target_var" value="overall_mood">
+
+    </form>
+    <div class="result"><div>                            <div id="ov-boxes-country-all" class="plotly-graph-div" style="height:540px; width:100%;"></div>            <script type="text/javascript">                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("ov-boxes-country-all")) {                    Plotly.newPlot(                        "ov-boxes-country-all",                        [{"boxmean":true,"fillcolor":"rgba(250, 232, 207, 0.45)","hoverinfo":"skip","line":{"color":"rgba(250,232,207,1.0)","width":1.5},"lowerfence":[-0.738],"mean":[0.5949999999999998],"median":[0.6340000000000003],"name":"Cyprus","q1":[0.07099999999999973],"q3":[1.2309999999999999],"showlegend":false,"upperfence":[1.9660000000000002],"width":0.5,"x":[0.0],"type":"box"},{"hoverlabel":{"font":{"family":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}},"hovertemplate":"\u003cb\u003eCyprus\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eMean&nbsp;overall&nbsp;mood&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.59\u003c\u002fb\u003e\u003cbr\u003eMedian&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.63\u003c\u002fb\u003e\u003cbr\u003eMiddle&nbsp;half&nbsp;(box)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.07 to +1.23\u003c\u002fb\u003e\u003cbr\u003e5th&nbsp;to&nbsp;95th&nbsp;percentile&nbsp;&nbsp;\u003cb\u003e-0.74 to +1.97\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"opacity":0,"size":40},"mode":"markers","showlegend":false,"x":[0.0],"y":[0.6340000000000003],"type":"scatter"},{"boxmean":true,"fillcolor":"rgba(248, 221, 184, 0.45)","hoverinfo":"skip","line":{"color":"rgba(248,221,184,1.0)","width":1.5},"lowerfence":[-0.21499999999999986],"mean":[0.8719999999999999],"median":[0.9660000000000002],"name":"Germany","q1":[0.40500000000000025],"q3":[1.3410000000000002],"showlegend":false,"upperfence":[1.846],"width":0.5,"x":[1.0],"type":"box"},{"hoverlabel":{"font":{"family":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}},"hovertemplate":"\u003cb\u003eGermany\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eMean&nbsp;overall&nbsp;mood&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.87\u003c\u002fb\u003e\u003cbr\u003eMedian&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.97\u003c\u002fb\u003e\u003cbr\u003eMiddle&nbsp;half&nbsp;(box)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.41 to +1.34\u003c\u002fb\u003e\u003cbr\u003e5th&nbsp;to&nbsp;95th&nbsp;percentile&nbsp;&nbsp;\u003cb\u003e-0.21 to +1.85\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"opacity":0,"size":40},"mode":"markers","showlegend":false,"x":[1.0],"y":[0.9660000000000002],"type":"scatter"},{"boxmean":true,"fillcolor":"rgba(250, 253, 254, 0.45)","hoverinfo":"skip","line":{"color":"rgba(250,253,254,1.0)","width":1.5},"lowerfence":[-1.4660000000000002],"mean":[-0.052999999999999936],"median":[0.08300000000000018],"name":"Italy","q1":[-0.7229999999999999],"q3":[0.6950000000000003],"showlegend":false,"upperfence":[0.9630000000000001],"width":0.5,"x":[2.0],"type":"box"},{"hoverlabel":{"font":{"family":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}},"hovertemplate":"\u003cb\u003eItaly\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eMean&nbsp;overall&nbsp;mood&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e-0.05\u003c\u002fb\u003e\u003cbr\u003eMedian&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.08\u003c\u002fb\u003e\u003cbr\u003eMiddle&nbsp;half&nbsp;(box)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e-0.72 to +0.70\u003c\u002fb\u003e\u003cbr\u003e5th&nbsp;to&nbsp;95th&nbsp;percentile&nbsp;&nbsp;\u003cb\u003e-1.47 to +0.96\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"opacity":0,"size":40},"mode":"markers","showlegend":false,"x":[2.0],"y":[0.08300000000000018],"type":"scatter"},{"boxmean":true,"fillcolor":"rgba(250, 227, 197, 0.45)","hoverinfo":"skip","line":{"color":"rgba(250,227,197,1.0)","width":1.5},"lowerfence":[-0.5190000000000001],"mean":[0.7160000000000002],"median":[0.8470000000000004],"name":"Poland","q1":[0.33699999999999974],"q3":[1.2069999999999999],"showlegend":false,"upperfence":[1.612],"width":0.5,"x":[3.0],"type":"box"},{"hoverlabel":{"font":{"family":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}},"hovertemplate":"\u003cb\u003ePoland\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eMean&nbsp;overall&nbsp;mood&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.72\u003c\u002fb\u003e\u003cbr\u003eMedian&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.85\u003c\u002fb\u003e\u003cbr\u003eMiddle&nbsp;half&nbsp;(box)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.34 to +1.21\u003c\u002fb\u003e\u003cbr\u003e5th&nbsp;to&nbsp;95th&nbsp;percentile&nbsp;&nbsp;\u003cb\u003e-0.52 to +1.61\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"opacity":0,"size":40},"mode":"markers","showlegend":false,"x":[3.0],"y":[0.8470000000000004],"type":"scatter"},{"boxmean":true,"fillcolor":"rgba(249, 226, 196, 0.45)","hoverinfo":"skip","line":{"color":"rgba(249,226,196,1.0)","width":1.5},"lowerfence":[-1.108],"mean":[0.7309999999999999],"median":[0.8479999999999999],"name":"Slovenia","q1":[0.16999999999999993],"q3":[1.4020000000000001],"showlegend":false,"upperfence":[1.9619999999999997],"width":0.5,"x":[4.0],"type":"box"},{"hoverlabel":{"font":{"family":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}},"hovertemplate":"\u003cb\u003eSlovenia\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eMean&nbsp;overall&nbsp;mood&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.73\u003c\u002fb\u003e\u003cbr\u003eMedian&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.85\u003c\u002fb\u003e\u003cbr\u003eMiddle&nbsp;half&nbsp;(box)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.17 to +1.40\u003c\u002fb\u003e\u003cbr\u003e5th&nbsp;to&nbsp;95th&nbsp;percentile&nbsp;&nbsp;\u003cb\u003e-1.11 to +1.96\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"opacity":0,"size":40},"mode":"markers","showlegend":false,"x":[4.0],"y":[0.8479999999999999],"type":"scatter"},{"boxmean":true,"fillcolor":"rgba(251, 236, 215, 0.45)","hoverinfo":"skip","line":{"color":"rgba(251,236,215,1.0)","width":1.5},"lowerfence":[-1.037],"mean":[0.4939999999999998],"median":[0.41800000000000015],"name":"Spain","q1":[-0.09100000000000019],"q3":[1.1230000000000002],"showlegend":false,"upperfence":[2.2009999999999996],"width":0.5,"x":[5.0],"type":"box"},{"hoverlabel":{"font":{"family":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}},"hovertemplate":"\u003cb\u003eSpain\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eMean&nbsp;overall&nbsp;mood&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.49\u003c\u002fb\u003e\u003cbr\u003eMedian&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.42\u003c\u002fb\u003e\u003cbr\u003eMiddle&nbsp;half&nbsp;(box)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e-0.09 to +1.12\u003c\u002fb\u003e\u003cbr\u003e5th&nbsp;to&nbsp;95th&nbsp;percentile&nbsp;&nbsp;\u003cb\u003e-1.04 to +2.20\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"opacity":0,"size":40},"mode":"markers","showlegend":false,"x":[5.0],"y":[0.41800000000000015],"type":"scatter"},{"boxmean":true,"fillcolor":"rgba(252, 239, 221, 0.45)","hoverinfo":"skip","line":{"color":"rgba(252,239,221,1.0)","width":1.5},"lowerfence":[-0.8740000000000001],"mean":[0.41600000000000037],"median":[0.34199999999999964],"name":"United Kingdom","q1":[-0.1299999999999999],"q3":[0.9939999999999998],"showlegend":false,"upperfence":[1.6399999999999997],"width":0.5,"x":[6.0],"type":"box"},{"hoverlabel":{"font":{"family":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}},"hovertemplate":"\u003cb\u003eUnited Kingdom\u003c\u002fb\u003e\u003cbr\u003eParticipants&nbsp;(N)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e100\u003c\u002fb\u003e\u003cbr\u003eMean&nbsp;overall&nbsp;mood&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.42\u003c\u002fb\u003e\u003cbr\u003eMedian&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e+0.34\u003c\u002fb\u003e\u003cbr\u003eMiddle&nbsp;half&nbsp;(box)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\u003cb\u003e-0.13 to +0.99\u003c\u002fb\u003e\u003cbr\u003e5th&nbsp;to&nbsp;95th&nbsp;percentile&nbsp;&nbsp;\u003cb\u003e-0.87 to +1.64\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"opacity":0,"size":40},"mode":"markers","showlegend":false,"x":[6.0],"y":[0.34199999999999964],"type":"scatter"},{"customdata":[["Cyprus","Adolescents"],["Cyprus","Young Adults"],["Cyprus","Adolescents"],["Cyprus","Adolescents"],["Cyprus","Adolescents"],["Cyprus","Adolescents"],["Cyprus","Adolescents"],["Cyprus","Adolescents"],["Cyprus","Adolescents"],["Germany","Young Adults"],["Germany","Adolescents"],["Germany","Adolescents"],["Germany","Adolescents"],["Germany","Adolescents"],["United Kingdom","Young Adults"],["United Kingdom","Adolescents"],["United Kingdom","Adolescents"],["United Kingdom","Young Adults"],["United Kingdom","Young Adults"],["United Kingdom","Young Adults"],["United Kingdom","Young Adults"],["Italy","Young Adults"],["Italy","Adolescents"],["Italy","Young Adults"],["Italy","Adolescents"],["Italy","Adolescents"],["Italy","Young Adults"],["Italy","Young Adults"],["Poland","Adolescents"],["Poland","Young Adults"],["Poland","Adolescents"],["Poland","Young Adults"],["Poland","Adolescents"],["Poland","Adolescents"],["Slovenia","Young Adults"],["Slovenia","Adolescents"],["Slovenia","Young Adults"],["Slovenia","Adolescents"],["Slovenia","Adolescents"],["Slovenia","Young Adults"],["Slovenia","Adolescents"],["Spain","Adolescents"],["Spain","Adolescents"],["Spain","Young Adults"],["Spain","Young Adults"],["Spain","Adolescents"],["Spain","Adolescents"],["Spain","Young Adults"]],"hovertemplate":"\u003cb\u003eA participant of your site\u003c\u002fb\u003e\u003cbr\u003e%{customdata[0]} \u00b7 female \u00b7 %{customdata[1]}\u003cbr\u003eOverall mood: \u003cb\u003e%{y:+.2f}\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#4C6A92","line":{"color":"#1c1c1c","width":1},"opacity":0.9,"size":8,"symbol":"circle"},"mode":"markers","name":"female (participants of your site)","x":{"dtype":"f8","bdata":"PAFSo74Opz88Pz6DuU3CP7T5fNA9aLk\u002fZXOU\u002fyxTub8CPoo5q2qyv6qdoaGdNsE\u002fgPyswCDMxr9oOIquupq9P9QSNUW\u002fYLs\u002ftkozs2+h7z+Iryp2HrvtP27vQ\u002fCMcu0\u002fNLBOvBQt7T93fdn\u002fBV7vP\u002fzOQTqtARhAB7i\u002fpLgTGEB8AwJGqbYYQC1nNwvjaxhAT15YRwotGEA8aZ4RQLQYQAgIdCgNlxdAdJZzVvYK\u002fj+AMJkj+VIAQP5MYd+DX\u002f0\u002fvuGaLFVT\u002fT8\u002f47Qr+goAQDKrozMrzv8\u002f0Enbx5EzAUA0DYqjRl8IQNWr151oCghARu104bH9B0Dec4gJ2UUHQLRCMTUOmAZAsx5E2TYdB0Akt7FsykYQQMQjTGlDIw9AKa2bzc+fD0BDh375HJIOQNoWKDareRBAXcB9tj0BD0A0+mbWp1QPQGGrKqU0jBRAxskL+psDFED9HB81+X8UQKZMul2BMxRANFeBXiBZFECtM0iwaGkTQALVcNEqDxRA"},"y":{"dtype":"f8","bdata":"0MzMzMzM4D+4HoXrUbjevwArhxbZzrc\u002fmEOLbOf76T\u002fgehSuR+HuPzAIrBxaZP8\u002fcD0K16Nw4T+48\u002f3UeOniP\u002fBT46WbxNg\u002fILByaJHt3D9Ei2zn+6n1PxDXo3A9Ct8\u002fFIPAyqFF8j90aJHtfD\u002fxP6jx0k1iEPo\u002f8P3UeOkmwb8QAiuHFtnmP5DtfD81XvY\u002fcBKDwMqh8z9oke18PzXmP0AIrBxaZMs\u002fFK5H4XoU+L8AAAAAAADgv4DAyqFFtus\u002fwMqhRbbzvb9kO99PjZfqv3Boke18P9U\u002feL6fGi\u002fd6L9I4XoUrkfZv3jpJjEIrOw\u002fvEkMAiuH8j8EVg4tsp3zP\u002fh+arx0k9C\u002f8KfGSzeJ6T\u002fY+X5qvHTrPwAv3SQGgZW\u002fQAwCK4cWyT8Af2q8dJOYP2QQWDm0yPw\u002fiBbZzvdT+T8QLbKd76fmP0S28\u002f3UePk\u002fYLpJDAIr5z+APzVeukngP+BRuB6F68E\u002f0KFFtvP93D8AAAAAAAAAAOJ6FK5H4fC\u002f"},"type":"scatter"},{"customdata":[["Cyprus","Adolescents"],["Cyprus","Young Adults"],["Cyprus","Young Adults"],["Germany","Young Adults"],["Germany","Young Adults"],["Germany","Young Adults"],["Germany","Adolescents"],["Germany","Young Adults"],["Germany","Young Adults"],["Germany","Young Adults"],["Germany","Young Adults"],["United Kingdom","Young Adults"],["United Kingdom","Adolescents"],["United Kingdom","Adolescents"],["United Kingdom","Young Adults"],["United Kingdom","Young Adults"],["Italy","Adolescents"],["Italy","Young Adults"],["Italy","Adolescents"],["Italy","Adolescents"],["Italy","Young Adults"],["Italy","Adolescents"],["Poland","Young Adults"],["Poland","Young Adults"],["Poland","Adolescents"],["Poland","Adolescents"],["Poland","Young Adults"],["Poland","Young Adults"],["Slovenia","Young Adults"],["Slovenia","Adolescents"],["Slovenia","Young Adults"],["Slovenia","Young Adults"],["Slovenia","Young Adults"],["Spain","Adolescents"],["Spain","Young Adults"],["Spain","Young Adults"],["Spain","Adolescents"],["Spain","Adolescents"],["Spain","Adolescents"]],"hovertemplate":"\u003cb\u003eA participant of your site\u003c\u002fb\u003e\u003cbr\u003e%{customdata[0]} \u00b7 male \u00b7 %{customdata[1]}\u003cbr\u003eOverall mood: \u003cb\u003e%{y:+.2f}\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#009E73","line":{"color":"#1c1c1c","width":1},"opacity":0.9,"size":8,"symbol":"square"},"mode":"markers","name":"male (participants of your site)","x":{"dtype":"f8","bdata":"AGJfiNfrZj8OfCZefxzBPxQnGw1ikqm\u002fbQaMPseQ8D9Wm9AhLuzqPxTOutmctO4\u002f08VB6hz27T+YHm6jZfjrP0TMu6J10vE\u002feBk56Hic7j\u002fN32VG8cHyP4TigK4sIRhAXzEbWromGEDyFML93jIYQFg6Ju8LQRhAYqgKOUR\u002fF0A+6poW\u002faf\u002fP14kALD4f\u002f4\u002fTVcHVzpw\u002fz+LeqPkUK39P4mwhJbrWAFAmBRfoMFb\u002fj9HTcGWo34IQBPNPY3abAdAg0WtrMwTCUBXv7QBmXcIQEZqPNBl8AZAncvhmGr+CEB2nd6TBqQQQISs2V7mlBBA31c2hrMZEEDzSZXOmvoOQAR2pW1CHQ9AAFIvP76dFEBnrJwlShMUQAtkyCY9ihNACovgJ5SNFEDrUN9hMDQUQKWZSi2xGRRA"},"y":{"dtype":"f8","bdata":"gGq8dJMY9D\u002f4U+Olm8T2P\u002fQoXI\u002fC9eS\u002fEoPAyqFF+L+0ne+nxkvxPzQzMzMzM\u002fc\u002fIDEIrBxaxD+QQWDl0CLbPwAAAAAAAAAAEFg5tMh29j8ssp3vp8b7P4Bs5\u002fup8aK\u002fwPl+arx0sz8IgZVDi2zfvxBYObTIduo\u002f4CLb+X5qvL8Y2c73U+PtP8yhRbbz\u002feS\u002fqJvEILBy6D84tMh2vp\u002fiP4DpJjEIrLw\u002fSLbz\u002fdR47T+Q7Xw\u002fNV7uP1CNl24Sg9g\u002fsHJoke18+T\u002fgT42XbhL1P8CfGi\u002fdJPI\u002fAB+F61G4nj9IDAIrhxbtP1DjpZvEINg\u002fyHa+nxov8z8gsHJoke3yvyTb+X5qvPY\u002fMN0kBoGV9T8A1XjpJjHIP2iR7Xw\u002fNd6\u002fWDm0yHa+4z+4HoXrUbj0P4gW2c73UwBA"},"type":"scatter"},{"hoverinfo":"skip","hovertemplate":"\u003cb\u003eFilippo Demo (selected participant)\u003c\u002fb\u003e\u003cbr\u003eOverall mood: \u003cb\u003e%{y:+.2f}\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#E8890C","line":{"color":"white","width":2},"opacity":0.25,"size":30,"symbol":"circle"},"mode":"markers","name":"Filippo Demo (selected participant)","showlegend":false,"x":[2.0],"y":[0.9337748344370862],"type":"scatter"},{"hovertemplate":"\u003cb\u003eFilippo Demo (selected participant)\u003c\u002fb\u003e\u003cbr\u003eOverall mood: \u003cb\u003e%{y:+.2f}\u003c\u002fb\u003e\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#E8890C","line":{"color":"white","width":2},"opacity":1.0,"size":18,"symbol":"circle"},"mode":"markers","name":"Filippo Demo (selected participant)","showlegend":true,"x":[2.0],"y":[0.9337748344370862],"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left","font":{"size":15}},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"shapes":[{"fillcolor":"rgba(0, 114, 178, 0.07)","layer":"below","line":{"width":0},"type":"rect","x0":0,"x1":1,"xref":"x domain","y0":-3,"y1":0,"yref":"y"},{"fillcolor":"rgba(232, 137, 12, 0.07)","layer":"below","line":{"width":0},"type":"rect","x0":0,"x1":1,"xref":"x domain","y0":0,"y1":3,"yref":"y"},{"line":{"color":"white","dash":"dot","width":1},"opacity":0.5,"type":"line","x0":0,"x1":1,"xref":"x domain","y0":0,"y1":0,"yref":"y"}],"annotations":[{"font":{"color":"white","size":11},"opacity":0.75,"showarrow":false,"text":"better \u25b2","x":1,"xanchor":"right","xref":"paper","y":2.85},{"font":{"color":"white","size":11},"opacity":0.75,"showarrow":false,"text":"worse \u25bc","x":1,"xanchor":"right","xref":"paper","y":-2.85}],"font":{"color":"white","size":12},"margin":{"l":10,"r":10,"t":10,"b":10},"hoverlabel":{"font":{"color":"#000000"},"bgcolor":"#ffffff","bordercolor":"#444"},"legend":{"orientation":"h","yanchor":"bottom","y":1.01,"xanchor":"left","x":0},"xaxis":{"tickvals":[0.0,1.0,2.0,3.0,4.0,5.0,6.0],"ticktext":["\u003cb\u003eCyprus\u003c\u002fb\u003e\u003cbr\u003eN = 100","\u003cb\u003eGermany\u003c\u002fb\u003e\u003cbr\u003eN = 100","\u003cb\u003eItaly\u003c\u002fb\u003e\u003cbr\u003eN = 100","\u003cb\u003ePoland\u003c\u002fb\u003e\u003cbr\u003eN = 100","\u003cb\u003eSlovenia\u003c\u002fb\u003e\u003cbr\u003eN = 100","\u003cb\u003eSpain\u003c\u002fb\u003e\u003cbr\u003eN = 100","\u003cb\u003eUnited Kingdom\u003c\u002fb\u003e\u003cbr\u003eN = 100"],"showgrid":false,"zeroline":false,"range":[-0.6,6.6]},"yaxis":{"range":[-3.15,3.15],"gridcolor":"#444444","zeroline":false,"title":{"text":"Overall mood"},"tickvals":[-3,-2,-1,0,1,2,3],"ticktext":["\u22123","\u22122","\u22121","0","+1","+2","+3"]},"height":540,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)"},                        {"displaylogo": false, "responsive": true}                    )                };            </script>        </div></div>
+    <div class="table-note">Descriptive: the participants&#39; averages over their whole monitoring, side by side (between people); a difference between groups is an association, not an effect.</div>
+    
+  </div>
+</section>
+
+<!-- ============================ TAB 4: GAME ENGAGEMENT ============================ -->
+<section class="tab-panel" data-tab-panel="game" role="tabpanel" hidden>
+  
+  <div class="card">
+    <div class="card-head">
+      <h2 class="h2-inline">Completion by module</h2>
+      
+<div class="help-buttons help-buttons--md">
+  <div class="help">
+    <button type="button" class="help-btn help-btn--info" data-help-toggle
+            aria-label="Show the explanation" aria-expanded="false" aria-controls="help-game-info">
+      <span aria-hidden="true">i</span>
+    </button>
+    <div class="help-pop help-pop--info" id="help-game-info" role="dialog" aria-label="Explanation" hidden>
+      <div class="help-pop__title">ⓘ About this view</div>
+      <div class="help-pop__body">The game over the cohort, module by module.<br><br>- Module: the set of its sublevels analysed by the DSS, chosen by the clinicians (the number of sublevels is under each module).<br>- 100% = the participants who started the game (played at least one analysed sublevel), not the whole cohort.<br>- Reached = played at least one of the module's sublevels. Completed = played all of them. Sublevels played = average share of them played.<br><br>Source: cohort aggregates only (dss_assets/tables/game_scores_cohort.json); groups of fewer than 5 participants are left empty.<br></div>
+    </div>
+  </div>
+</div>
+
+    </div>
+    <div class="result"><div>                            <div id="ov-game" class="plotly-graph-div" style="height:460px; width:100%;"></div>            <script type="text/javascript">                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("ov-game")) {                    Plotly.newPlot(                        "ov-game",                        [{"cliponaxis":false,"customdata":{"dtype":"f8","bdata":"AAAAAAAA8D8AAAAAAOCFQAAAAAAA4IVAAAAAAAAAAEAAAAAAAFiBQAAAAAAA4IVAAAAAAAAACEAAAAAAAIB5QAAAAAAA4IVAAAAAAAAAEEAAAAAAABB3QAAAAAAA4IVAAAAAAAAAFEAAAAAAANByQAAAAAAA4IVA","shape":"5, 3"},"hovertemplate":"\u003cb\u003eModule %{customdata[0]}\u003c\u002fb\u003e\u003cbr\u003eReached: %{y:.0f}% (%{customdata[1]} of %{customdata[2]})\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"rgba(232, 137, 12, 0.35)","line":{"color":"#E8890C","width":1}},"name":"Reached","text":["100%","79%","58%","53%","43%"],"textposition":"outside","x":["Module 1\u003cbr\u003e\u003csub\u003e5 sublevels\u003c\u002fsub\u003e","Module 2\u003cbr\u003e\u003csub\u003e6 sublevels\u003c\u002fsub\u003e","Module 3\u003cbr\u003e\u003csub\u003e3 sublevels\u003c\u002fsub\u003e","Module 4\u003cbr\u003e\u003csub\u003e4 sublevels\u003c\u002fsub\u003e","Module 5\u003cbr\u003e\u003csub\u003e5 sublevels\u003c\u002fsub\u003e"],"y":{"dtype":"f8","bdata":"AAAAAAAAWUAlSZIkSdJTQEmSJEmSJE1At23btm1bSkAAAAAAAIBFQA=="},"type":"bar"},{"cliponaxis":false,"customdata":{"dtype":"f8","bdata":"AAAAAAAA8D8AAAAAAOCFQAAAAAAA4IVAAAAAAAAAAEAAAAAAAIB5QAAAAAAA4IVAAAAAAAAACEAAAAAAABB3QAAAAAAA4IVAAAAAAAAAEEAAAAAAANByQAAAAAAA4IVAAAAAAAAAFEAAAAAAAKBkQAAAAAAA4IVA","shape":"5, 3"},"hovertemplate":"\u003cb\u003eModule %{customdata[0]}\u003c\u002fb\u003e\u003cbr\u003eCompleted: %{y:.0f}% (%{customdata[1]} of %{customdata[2]})\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"rgba(232, 137, 12, 0.65)","line":{"color":"#E8890C","width":1}},"name":"Completed","text":["100%","58%","53%","43%","24%"],"textposition":"outside","x":["Module 1\u003cbr\u003e\u003csub\u003e5 sublevels\u003c\u002fsub\u003e","Module 2\u003cbr\u003e\u003csub\u003e6 sublevels\u003c\u002fsub\u003e","Module 3\u003cbr\u003e\u003csub\u003e3 sublevels\u003c\u002fsub\u003e","Module 4\u003cbr\u003e\u003csub\u003e4 sublevels\u003c\u002fsub\u003e","Module 5\u003cbr\u003e\u003csub\u003e5 sublevels\u003c\u002fsub\u003e"],"y":{"dtype":"f8","bdata":"AAAAAAAAWUBJkiRJkiRNQLdt27ZtW0pAAAAAAACARUAlSZIkSZI3QA=="},"type":"bar"},{"cliponaxis":false,"customdata":{"dtype":"i2","bdata":"AQC8AgIAvAIDALwCBAC8AgUAvAI=","shape":"5, 2"},"hovertemplate":"\u003cb\u003eModule %{customdata[0]}\u003c\u002fb\u003e\u003cbr\u003eSublevels played (average share): %{y:.0f}%\u003cbr\u003eParticipants who started: %{customdata[1]}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"rgba(232, 137, 12, 1.0)","line":{"color":"#E8890C","width":1}},"name":"Sublevels played","text":["100%","72%","55%","50%","31%"],"textposition":"outside","x":["Module 1\u003cbr\u003e\u003csub\u003e5 sublevels\u003c\u002fsub\u003e","Module 2\u003cbr\u003e\u003csub\u003e6 sublevels\u003c\u002fsub\u003e","Module 3\u003cbr\u003e\u003csub\u003e3 sublevels\u003c\u002fsub\u003e","Module 4\u003cbr\u003e\u003csub\u003e4 sublevels\u003c\u002fsub\u003e","Module 5\u003cbr\u003e\u003csub\u003e5 sublevels\u003c\u002fsub\u003e"],"y":{"dtype":"f8","bdata":"AAAAAAAAWUAlSZIkSRJSQJIkSZIkSUtASpIkSZIkSUB9xVd8xVc\u002fQA=="},"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left","font":{"size":15}},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"font":{"color":"white","size":12},"margin":{"l":10,"r":10,"t":40,"b":30},"hoverlabel":{"font":{"color":"#000000"},"bgcolor":"#ffffff","bordercolor":"#444"},"legend":{"orientation":"h","yanchor":"bottom","y":1.02,"xanchor":"left","x":0},"height":460,"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","barmode":"group","bargap":0.25,"xaxis":{"gridcolor":"#444444","linecolor":"#444444","showgrid":false},"yaxis":{"gridcolor":"#444444","zerolinecolor":"#444444","linecolor":"#444444","ticksuffix":" %","range":[0,115],"title":{"text":"% of participants who started the game (100% = 700)"}}},                        {"displaylogo": false, "responsive": true}                    )                };            </script>        </div></div>
+    
+    <ul class="explain">
+      <li><b>100%</b> = the 700 participants who started the game (played at least one analysed sublevel), not the whole cohort.</li>
+      <li><b>Module</b> = the set of its sublevels analysed by the DSS, chosen by the clinicians (not every scene of the game).</li>
+      <li><b>Reached</b> = played at least one of the module's sublevels.</li>
+      <li><b>Completed</b> = played all of them.</li>
+      <li><b>Sublevels played</b> = average share of them played.</li>
+    </ul>
+  </div>
+  
+</section>
+
+  </div>
+
+  <!-- Keyboard handling to keep tooltips open if needed -->
+  <script>
+
+    (function () {
+      const THEMES = ["dark", "light"];
+
+      // Read saved theme; fall back to "light" (the default) if unknown
+      const saved = localStorage.getItem("dss-theme");
+      const initial = THEMES.includes(saved) ? saved : "light";
+      document.documentElement.setAttribute("data-theme", initial);
+    })();
+
+    const btn = document.getElementById("themeToggle");
+
+    function nextTheme(current) {
+      return current === "dark" ? "light" : "dark";
+    }
+
+    function nextLabel(theme) {
+      // Button shows the TARGET theme (the next one)
+      return theme === "dark" ? "☀️ Use Light Theme" : "🌙 Use Dark Theme";
+    }
+
+    function isLightBackground(theme) {
+      return theme !== "dark";
+    }
+
+    function syncButtonToTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const target = nextTheme(current);
+
+      btn.textContent = nextLabel(current);
+      btn.setAttribute("aria-label", `Switch to ${target} theme`);
+      btn.setAttribute("data-target-theme", target);
+
+      // style: for-light = page is lightish (use dark button), for-dark = page is dark (use light button)
+      btn.classList.remove("for-light", "for-dark");
+      if (isLightBackground(current)) {
+        btn.classList.add("for-light");   // page light → dark-styled button
+      } else {
+        btn.classList.add("for-dark");    // page dark → light-styled button
+      }
+    }
+
+    syncButtonToTheme();
+
+    btn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const next = nextTheme(current);
+
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("dss-theme", next);
+      document.cookie = `theme=${next}; path=/; max-age=31536000`;
+
+      syncButtonToTheme(); // keep UI in sync immediately
+
+      // force a real request with a dummy query
+      const url = new URL(window.location.href);
+      url.searchParams.set("_theme_ts", Date.now().toString());
+      window.location.href = url.toString();
+    });
+    
+
+    
+    document.addEventListener("keydown", (e) => {
+      const isActivator = (e.key === "Enter" || e.key === " ");
+      if (isActivator && e.target.classList && e.target.classList.contains("info")) {
+        e.preventDefault();
+        const expanded = e.target.getAttribute("aria-expanded") === "true";
+        e.target.setAttribute("aria-expanded", String(!expanded));
+      }
+    });
+    document.addEventListener("click", (e) => {
+      const infos = document.querySelectorAll(".info[aria-expanded='true']");
+      if (![...infos].includes(e.target.closest?.(".info"))) {
+        infos.forEach(el => el.setAttribute("aria-expanded", "false"));
+      }
+    });
+  </script>
+  
+  <!-- Sub-tabs inside a card: <div class="subtabs" data-subtabs="NAME"><button data-subtab="KEY">,
+       panels <div data-subtab-panel="NAME:KEY">; charts of the panel shown are resized. -->
+  <script>
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-subtabs] [data-subtab]");
+      if (!btn) return;
+      const bar = btn.closest("[data-subtabs]"), name = bar.dataset.subtabs;
+      bar.querySelectorAll("[data-subtab]").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+      document.querySelectorAll(`[data-subtab-panel^="${name}:"]`).forEach((p) => {
+        p.hidden = p.dataset.subtabPanel !== `${name}:${btn.dataset.subtab}`;
+        if (!p.hidden && window.Plotly) p.querySelectorAll(".js-plotly-plot").forEach((el) => Plotly.Plots.resize(el));
+      });
+    });
+  </script>
+  <!-- Info / warning buttons (templates/help_buttons.html): one panel open at a time;
+       closes on a second click, a click elsewhere or Escape. -->
+  <script>
+    (function () {
+      function close(btn) {
+        const pop = document.getElementById(btn.getAttribute("aria-controls"));
+        btn.setAttribute("aria-expanded", "false");
+        if (pop) pop.hidden = true;
+      }
+      function closeAll(except) {
+        document.querySelectorAll("[data-help-toggle][aria-expanded='true']").forEach((b) => {
+          if (b !== except) close(b);
+        });
+      }
+      document.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-help-toggle]");
+        if (btn) {
+          const pop = document.getElementById(btn.getAttribute("aria-controls"));
+          const open = btn.getAttribute("aria-expanded") === "true";
+          closeAll(btn);
+          if (open) { close(btn); return; }
+          btn.setAttribute("aria-expanded", "true");
+          btn.classList.remove("help-btn--attention");
+          pop.hidden = false;
+          // open towards the side with room: right-aligned by default, left-aligned if it would leave the screen
+          pop.classList.remove("help-pop--left");
+          if (pop.getBoundingClientRect().left < 8) pop.classList.add("help-pop--left");
+          return;
+        }
+        if (!event.target.closest(".help-pop")) closeAll(null);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        const open = document.querySelector("[data-help-toggle][aria-expanded='true']");
+        if (open) { close(open); open.focus(); }
+      });
+    })();
+  </script>
+  <!-- Page loader (styles in the head): on while a page loads and from the moment the user asks for
+       another page (link, form, theme switch); off when the page has finished loading or is shown
+       again from the browser's history. Downloads, new tabs, "#" links and anything marked
+       data-no-loader are left alone, so the loader never stays up on a page that does not change. -->
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const title = document.getElementById("pageLoaderTitle");
+      const hint = document.getElementById("pageLoaderHint");
+      let timer = null;
+
+      function show(text) {
+        title.textContent = text || "Preparing the dashboard…";
+        hint.textContent = "";
+        const start = Date.now();
+        clearInterval(timer);
+        timer = setInterval(() => {
+          const s = Math.round((Date.now() - start) / 1000);
+          if (s >= 4) hint.textContent = `Still working (${s} s): the models and figures are computed for this participant.`;
+        }, 1000);
+        root.classList.add("is-loading");
+      }
+      function hide() {
+        clearInterval(timer);
+        root.classList.remove("is-loading");
+      }
+      window.dssLoader = { show, hide };
+
+      window.addEventListener("load", hide);
+      window.addEventListener("pageshow", (e) => { if (e.persisted) hide(); });   // back / forward cache
+      if (document.readyState === "complete") hide();
+
+      function leavesPage(url) {
+        return url.origin === location.origin
+          && !(url.pathname === location.pathname && url.search === location.search && url.hash);
+      }
+      document.addEventListener("click", (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest("a[href]");
+        if (!a || a.target === "_blank" || a.hasAttribute("download") || a.closest("[data-no-loader]")) return;
+        const href = a.getAttribute("href");
+        if (!href || href.startsWith("#") || href.startsWith("javascript:") || href.startsWith("mailto:")) return;
+        const url = new URL(a.href, location.href);
+        if (/\/download\b/.test(url.pathname) || !leavesPage(url)) return;
+        show(a.textContent.trim().startsWith("←") ? "Loading…" : undefined);
+      });
+      document.addEventListener("submit", (e) => {
+        const form = e.target;
+        if (e.defaultPrevented || form.target === "_blank" || form.hasAttribute("data-no-loader")) return;
+        if (/\/download\b/.test(form.action || "")) return;
+        show();
+      });
+      // form.submit() (e.g. a select with onchange) does not fire "submit": cover it too
+      const nativeSubmit = HTMLFormElement.prototype.submit;
+      HTMLFormElement.prototype.submit = function () {
+        if (this.target !== "_blank" && !this.hasAttribute("data-no-loader") && !/\/download\b/.test(this.action || "")) show();
+        return nativeSubmit.call(this);
+      };
+      // the theme button reloads the page
+      const themeBtn = document.getElementById("themeToggle");
+      if (themeBtn) themeBtn.addEventListener("click", () => show("Switching theme…"));
+    })();
+  </script>
+  <!-- Sliders (templates/slider.html): previous / next and the dots. -->
+  <script>
+    (function () {
+      document.querySelectorAll("[data-slider]").forEach((slider) => {
+        const slides = [...slider.querySelectorAll(".slider__slide")];
+        const dots = [...slider.querySelectorAll(".slider__dot")];
+        let i = 0;
+        function show(k) {
+          i = (k + slides.length) % slides.length;
+          slides.forEach((s, j) => { s.hidden = j !== i; });
+          dots.forEach((d, j) => d.setAttribute("aria-current", String(j === i)));
+        }
+        slider.querySelector("[data-slider-prev]")?.addEventListener("click", () => show(i - 1));
+        slider.querySelector("[data-slider-next]")?.addEventListener("click", () => show(i + 1));
+        dots.forEach((d, j) => d.addEventListener("click", () => show(j)));
+        show(0);
+      });
+    })();
+  </script>
+  <!-- Tabs: one panel at a time; the open tab is kept in the address (#tab-id), so a picker that
+       reloads the page comes back to the same tab. Charts are re-measured when their tab opens. -->
+  <script>
+    (function () {
+      document.querySelectorAll("[data-tabs]").forEach((bar) => {
+        const buttons = [...bar.querySelectorAll("[data-tab]")];
+        function open(id, push) {
+          buttons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === id)));
+          document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+            panel.hidden = panel.dataset.tabPanel !== id;
+            if (!panel.hidden && window.Plotly) panel.querySelectorAll(".js-plotly-plot").forEach((el) => Plotly.Plots.resize(el));
+          });
+          if (push) history.replaceState(null, "", "#" + id);
+        }
+        buttons.forEach((b) => b.addEventListener("click", () => open(b.dataset.tab, true)));
+        const fromHash = location.hash.slice(1);
+        open(buttons.some((b) => b.dataset.tab === fromHash) ? fromHash : buttons[0].dataset.tab, false);
+      });
+    })();
+  </script>
+  <!-- Hover = details (G13): a hint under every chart title, and a pointer cursor on hoverable marks. -->
+  <script>
+    (function () {
+      const HINT = "Hover for details";
+      function hasHover(el) {
+        return (el.data || []).some((t) => t.type !== "indicator" && t.hoverinfo !== "skip" && t.hoverinfo !== "none");
+      }
+      function setup() {
+        document.querySelectorAll(".js-plotly-plot").forEach((el) => {
+          if (el.dataset.hoverReady || !hasHover(el)) return;
+          el.dataset.hoverReady = "1";
+          el.on("plotly_hover", () => el.classList.add("is-hovering"));
+          el.on("plotly_unhover", () => el.classList.remove("is-hovering"));
+          const card = el.closest(".card, .donut, .tile");
+          if (!card || card.querySelector(":scope > .hover-hint, :scope .card-head + .hover-hint")) return;
+          const hint = document.createElement("p");
+          hint.className = "hover-hint";
+          hint.textContent = HINT;
+          const head = card.querySelector(":scope > .card-head, :scope > h2, :scope > .donut__title, :scope > .tile__title");
+          if (head) head.insertAdjacentElement("afterend", hint); else card.prepend(hint);
+        });
+      }
+      window.addEventListener("load", setup);
+    })();
+  </script>
+  
+<script>
+  // plotly measures its container when drawn; re-measure once the page is laid out.
+  window.addEventListener("load", () => {
+    document.querySelectorAll(".js-plotly-plot").forEach((el) => Plotly.Plots.resize(el));
+  });
+  // Tree map levels: drag a chip (or use ‹ ›) to reorder, then reload with the new order.
+  (function () {
+    const list = document.getElementById("levelsList"), form = document.getElementById("levelsForm");
+    if (!list || !form) return;
+    function submit() {
+      document.getElementById("levelsInput").value = [...list.children].map((li) => li.dataset.key).join(",");
+      form.submit();
+    }
+    let dragged = null;
+    list.addEventListener("dragstart", (e) => { dragged = e.target.closest("li"); dragged.classList.add("dragging"); });
+    list.addEventListener("dragend", () => { if (dragged) dragged.classList.remove("dragging"); dragged = null; submit(); });
+    list.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      const over = e.target.closest("li");
+      if (!dragged || !over || over === dragged) return;
+      const r = over.getBoundingClientRect();
+      list.insertBefore(dragged, e.clientX < r.left + r.width / 2 ? over : over.nextSibling);
+    });
+    list.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-move]");
+      if (!btn) return;
+      const li = btn.closest("li");
+      if (btn.dataset.move === "-1" && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
+      if (btn.dataset.move === "1" && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
+      submit();
+    });
+  })();
+</script>
+
+  
+  <script type="application/json" id="dss-guide">{"labels": {"back": "Back", "finish": "Finish", "next": "Next", "of": "of", "skip": "Skip tour"}, "onboarding": [], "page": "cohort_overview", "path": {"after": {"text": "Click here to look at this participant\u0027s monitoring data (Mood Monitoring)", "url": "mood_monitoring-overall_mood.html"}, "default": "Click here to go on to the next view", "tabs": {"country": "Click here to compare countries and other groups", "game": "Click here to see how the cohort engaged with the game", "mood": "Click here to see how mood differs across the cohort"}}, "tour": [{"target": ".title-bar__centre", "text": "The dashboard and the participant you are looking at.", "title": "What and who"}, {"target": ".title-bar__left", "text": "The question, the data, the method and how to read it.", "title": "In four slides"}, {"target": ".title-bar__right .help-btn--info", "text": "Opens the explanation. Every card has its own \u003cb\u003ei\u003c/b\u003e too.", "title": "i = how it works"}, {"target": "[data-tabs]", "text": "One view each. Going through them in order tells the whole story.", "title": "Tabs"}, {"tab": "cohort", "target": "[data-tab-panel=cohort] .kpi-grid", "text": "Who is in the study, and whether the study arms are alike.", "title": "The cohort in numbers"}, {"tab": "mood", "target": "[data-tab-panel=mood] .picker", "text": "The map, the tree map and the distributions follow this choice.", "title": "Choose the mood"}, {"target": ".tab-panel:not([hidden]) .result", "text": "Hover for details. Drag to zoom, double-click to reset.", "title": "Charts"}, {"tab": "mood", "target": "[data-tab-panel=mood] .levels", "text": "Change the order of the levels of the tree map.", "title": "Group the cohort"}, {"target": ".tab-panel:not([hidden]) .path-next", "text": "At the end of each tab this button suggests the next view of the clinical path.", "title": "What next"}]}</script>
+  <script src="../../static/guide/guide.js"></script>
+  
+
+<script id="demo-router">
+/* Static demo: forms and the theme switch go to pre-rendered pages instead of the server. */
+(function () {
+  var D = {"theme": "dark", "rel": "filippo-demo/cohort_overview-overall_mood.html", "depth": 2, "themes": ["light", "dark"], "routes": {"/ui": ["home", null, null], "/dashboards/cohort_overview": ["cohort_overview", "target_var", "overall_mood"], "/dashboards/game_performance": ["game_performance", null, null], "/dashboards/mood_monitoring": ["mood_monitoring", "mood", "overall_mood"], "/dashboards/mood_modelling": ["mood_modelling", "mood", "overall_mood"], "/dashboards/game_analytics": ["game_analytics", null, null], "/dashboards/esm_analytics": ["esm_analytics", null, null]}};
+  function tok(v) { return String(v).replace(/[^A-Za-z0-9_-]/g, "_"); }
+  function target(form) {
+    var url = new URL(form.getAttribute("data-demo-action") || form.action, location.href);
+    var r = D.routes[url.pathname.replace(/\/+$/, "")];
+    if (!r) return null;
+    var value = r[1] ? (new FormData(form).get(r[1]) || r[2]) : null;
+    return (r[1] ? r[0] + "-" + tok(value) : r[0]) + ".html" + (url.hash || "");
+  }
+  function go(form) { var t = target(form); if (t) { location.href = t; return true; } return false; }
+  HTMLFormElement.prototype.submit = function () { if (!go(this)) alertless(this); };
+  function alertless(form) { console.info("[demo] not available in the demo:", form.action); }
+  window.addEventListener("submit", function (e) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!go(e.target)) alertless(e.target);
+  }, true);
+  window.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("#themeToggle");
+    if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var next = D.theme === "dark" ? "light" : "dark";   // as in base_ui.html
+    try { localStorage.setItem("dss-theme", next); } catch (err) {}
+    location.href = new Array(D.depth + 1).join("../") + next + "/" + D.rel + location.hash;
+  }, true);
+})();
+</script>
+</body>
+</html>

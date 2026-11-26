@@ -1,0 +1,45 @@
+/* static/guide/guide.css: guided tours and clinical-path buttons (static/guide/guide.js). Theme variables: base_ui.html. */
+.guide-spot {
+  position: fixed; z-index: 9990; pointer-events: none; border-radius: 10px;
+  box-shadow: 0 0 0 4px var(--primary, #1C9FFF), 0 0 0 9999px rgba(10, 14, 20, .55);
+  transition: top .25s ease, left .25s ease, width .25s ease, height .25s ease;
+}
+.guide-spot.is-full { top: 0; left: 0; width: 100vw; height: 100vh; border-radius: 0; box-shadow: none;
+                      background: rgba(10, 14, 20, .55); }
+.guide-card {
+  position: fixed; z-index: 9991; width: min(380px, calc(100vw - 24px)); padding: .9rem 1rem .85rem;
+  border-radius: 12px; background: var(--surface, #fff); color: var(--text, #111);
+  border: 1px solid var(--border, #ddd); box-shadow: 0 12px 40px rgba(0, 0, 0, .35); font-size: .95rem; line-height: 1.45;
+}
+.guide-card__top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .2rem; }
+.guide-card__count { font-size: .78rem; color: var(--muted, #666); font-weight: 600; letter-spacing: .03em; }
+.guide-card__skip { background: none; border: 0; padding: .15rem .3rem; color: var(--muted, #666); font-size: .82rem;
+                    cursor: pointer; border-radius: 6px; }
+.guide-card__skip:hover { color: var(--text, #111); background: var(--surface-2, #f2f2f2); }
+.guide-card__title { margin: .1rem 0 .3rem; font-size: 1.08rem; }
+.guide-card__text { margin: 0; }
+.guide-card__text b { font-weight: 700; }
+.guide-card__nav { display: flex; justify-content: space-between; gap: .5rem; margin-top: .8rem; }
+.guide-card__nav [hidden] { display: none; }
+.guide-card__nav [data-g="next"] { margin-left: auto; }
+.guide-card.is-waiting .guide-card__text::after { content: " 👆"; }
+.guide-btn { padding: .45rem .95rem; border-radius: 8px; border: 1px solid var(--primary, #1C9FFF);
+             background: var(--primary, #1C9FFF); color: #fff; font-weight: 700; cursor: pointer; font-size: .9rem; }
+.guide-btn--ghost { background: transparent; color: var(--text, #111); border-color: var(--border, #ccc); font-weight: 600; }
+
+/* The "Guided tour" button (page header) */
+.guide-start { display: inline-flex; align-items: center; gap: .4rem; }
+.guide-start.is-new { animation: guide-pulse 1.8s ease-in-out 4; }
+@keyframes guide-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(28, 159, 255, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(28, 159, 255, .35); }
+}
+
+/* Clinical path: "Click here to ..." at the end of every tab */
+.path-next { display: flex; justify-content: flex-end; margin: .2rem 0 .4rem; }
+.path-next__btn { display: inline-flex; align-items: center; gap: .7rem; padding: .75rem 1.2rem; border-radius: 10px;
+                  background: #00704F; color: #fff; font-weight: 700; font-size: .98rem; text-decoration: none;
+                  border: 0; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 112, 79, .3); text-align: left; max-width: 46rem; }
+.path-next__btn:hover { background: #005C41; transform: translateY(-1px); }
+.path-next__arrow { font-size: 1.3rem; }
+@media print { .path-next, .guide-start, .guide-card, .guide-spot { display: none !important; } }

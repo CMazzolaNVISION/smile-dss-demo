@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SMILE DSS — how the DSS reads mood over time (story)</title>
+<script src="../plotly.min.js" charset="utf-8"></script>
+<style>
+  :root {
+    --better:#0072B2; --worse:#D55E00; --neutral:#8C8C8C; --usual:#3A4350;
+    --titlebar-bg:#2F3A4A; --titlebar-text:#FFFFFF;
+    --bg:#F4F5F7; --surface:#FFFFFF; --surface-2:#F0F2F5; --border:#D0D5DD; --muted:#667085; --text:#1F2933;
+    --primary:#1C9FFF; --primary-600:#1789DC; --focus:#0CC4BA; --radius:12px; --gap:1rem;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html, body { background:var(--bg); color:var(--text); margin:0; }
+  body { font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; line-height:1.5; }
+  .sym { font-family:Georgia,'Times New Roman',serif; font-style:italic; font-weight:600; }
+
+  .banner { background:#FFF4E5; color:#5A3A00; border-bottom:1px solid #F3D3A0; text-align:center; font-size:.9rem; font-weight:600; padding:.35rem 1rem; }
+  .wrap { max-width:1600px; margin:0 auto; padding:1rem 1.25rem 1.5rem; display:grid; gap:var(--gap); }
+
+  .title-bar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1.1rem; border-radius:var(--radius);
+               background:var(--titlebar-bg); color:var(--titlebar-text); box-shadow:0 6px 18px rgba(0,0,0,.18); }
+  .title-bar h1 { margin:0; font-size:1.45rem; font-weight:750; letter-spacing:.2px; }
+  .title-bar .sub { font-size:.9rem; opacity:.85; }
+  .title-bar .who { font-size:.82rem; opacity:.8; text-align:right; }
+
+  .stage { display:grid; gap:var(--gap); grid-template-columns:minmax(0,1fr) 380px; align-items:start; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:0 6px 18px rgba(0,0,0,.08); }
+
+  /* The box: same frame for the whole demo */
+  .box { padding:.8rem 1rem .6rem; display:grid; gap:.4rem; }
+  .box__head { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+  .chip { display:inline-block; padding:.1rem .6rem; border-radius:999px; font-size:.82rem; font-weight:700; border:1px solid var(--border); background:var(--surface-2); }
+  .shade-key { display:flex; align-items:center; gap:.4rem; font-size:.8rem; color:var(--muted); }
+  .shade-key span { display:inline-block; width:14px; height:12px; border:1px solid #E1E4E8; }
+  #plot { width:100%; height:500px; }
+  .legend { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; min-height:2.6rem; align-content:flex-start; font-size:.84rem; padding:.1rem .2rem; }
+  .legend .it { display:inline-flex; align-items:center; gap:.4rem; }
+  .legend svg { flex-shrink:0; }
+  .refs { border-top:1px solid var(--border); padding:.5rem .6rem; font-size:.84rem; color:#4B5563; min-height:2.4rem; background:var(--surface-2); border-radius:0 0 .5rem .5rem; }
+  .refs b { color:var(--text); font-weight:700; }
+
+  /* Narration */
+  .panel { position:sticky; top:1rem; padding:1rem 1.1rem; border-top:5px solid var(--focus); display:grid; gap:.7rem; }
+  .count { font-size:.82rem; font-weight:700; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+  .dots { display:flex; gap:.4rem; }
+  .dots button { width:.8rem; height:.8rem; padding:0; border-radius:50%; border:1px solid #9AA4B2; background:var(--surface-2); cursor:pointer; }
+  .dots button[aria-current="true"] { background:var(--titlebar-bg); border-color:var(--titlebar-bg); }
+  .dots button.done { background:#9AA4B2; }
+  .panel h2 { margin:0; font-size:1.25rem; }
+  .panel .text { font-size:1rem; min-height:7.5rem; }
+  .panel .text p { margin:0 0 .5rem; }
+  .clicks { display:flex; gap:.3rem; align-items:center; font-size:.78rem; color:var(--muted); min-height:1rem; }
+  .clicks i { display:inline-block; width:1.2rem; height:.3rem; border-radius:2px; background:#D9DEE5; }
+  .clicks i.on { background:var(--focus); }
+  .nav { display:flex; gap:.5rem; align-items:center; }
+  .nav .restart { margin-left:auto; border-color:var(--border); color:var(--muted); }
+  button { font:inherit; display:inline-flex; align-items:center; gap:.4rem; padding:.5rem .85rem; border-radius:.6rem;
+           border:1px solid var(--primary); background:transparent; color:var(--primary-600); cursor:pointer; font-weight:600; }
+  button.solid { background:var(--primary-600); color:#fff; }
+  button.solid:hover { background:#1272BA; }
+  button[disabled] { opacity:.4; cursor:default; }
+  button:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  .kbd { font-size:.76rem; color:var(--muted); }
+  .kbd kbd { border:1px solid var(--border); border-bottom-width:2px; border-radius:.3rem; padding:0 .3rem; background:var(--surface-2); font-size:.72rem; }
+  table.vals { border-collapse:collapse; width:100%; font-size:.92rem; margin-top:.3rem; }
+  table.vals td { padding:.2rem .4rem; border-bottom:1px solid var(--border); }
+  .gloss { border-top:1px solid var(--border); padding-top:.55rem; font-size:.84rem; }
+  .gloss h3 { margin:0 0 .35rem; font-size:.76rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .gloss table { border-collapse:collapse; width:100%; }
+  .gloss td { padding:.18rem .3rem; vertical-align:top; border-bottom:1px solid #EEF0F3; }
+  .gloss td:first-child { white-space:nowrap; font-family:Georgia,'Times New Roman',serif; font-size:.95rem; width:1%; }
+  .gloss td .d { color:var(--muted); font-size:.8rem; }
+  .gloss tr.new td { background:#E6FAF8; }
+  .analogy { margin-top:.6rem; padding:.55rem .75rem; border-left:4px solid var(--focus); background:#F2FBFA; border-radius:0 .5rem .5rem 0; font-size:.92rem; }
+  .analogy b { color:#0B8C85; }
+  .panel table.vals td:first-child { font-family:inherit; white-space:normal; }
+  .gloss td:first-child { font-family:inherit; font-size:.84rem; white-space:normal; width:auto; }
+  .hint { color:#0B8C85; font-weight:600; font-size:.92rem; }
+  table.vals td:first-child { font-family:Georgia,'Times New Roman',serif; white-space:nowrap; }
+  table.vals td:nth-child(2) { color:var(--muted); font-size:.82rem; }
+  table.vals td:last-child { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; }
+
+  @media (max-width:1100px) {
+    .stage { grid-template-columns:minmax(0,1fr); }
+    .panel { position:static; }
+    .panel .text { min-height:0; }
+    #plot { height:420px; }
+  }
+</style>
+</head>
+<body>
+<div class="banner" id="banner">Demo: numbers are illustrative</div>
+<div class="wrap">
+  <header class="title-bar">
+    <div>
+      <h1>How the DSS reads mood over time</h1>
+      <div class="sub">A short story of how the DSS turns mood ratings into information for clinicians</div>
+    </div>
+    <div class="who">SMILE · Decision Support System</div>
+  </header>
+
+  <div class="stage">
+    <section class="card box" aria-label="Participant observations">
+      <div class="box__head">
+        <span class="chip">Demo participant · Anxious (−3 … +3)</span>
+        <span class="shade-key">Days: Mon
+          <span style="background:rgba(0,0,0,.015)"></span><span style="background:rgba(0,0,0,.035)"></span><span style="background:rgba(0,0,0,.055)"></span><span style="background:rgba(0,0,0,.075)"></span>
+          Sun</span>
+      </div>
+      <div id="plot"></div>
+      <div class="legend" id="legend"></div>
+      <div class="refs" id="refs"></div>
+    </section>
+
+    <aside class="card panel" aria-live="polite">
+      <div class="count"><span id="count"></span><span class="dots" id="dots"></span></div>
+      <h2 id="title"></h2>
+      <div class="text" id="text"></div>
+      <div class="clicks" id="clicks"></div>
+      <div class="nav">
+        <button type="button" id="back">‹ Back</button>
+        <button type="button" class="solid" id="next">Next ›</button>
+        <button type="button" class="restart" id="restart">↺ Start over</button>
+      </div>
+      <div class="kbd"><kbd>←</kbd> <kbd>→</kbd> to move</div>
+      <div class="gloss" id="gloss"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+/* ============ 1. Synthetic participant (fixed seed): anxious, scale −3..+3 ============ */
+const C = { dev:'#4B5563', better:'#0072B2', worse:'#D55E00', neutral:'#8C8C8C', usual:'#3A4350', text:'#1F2933', grid:'#ECEEF2', ret:'#5B6472', focus:'#0CC4BA' };
+const BASE = Date.UTC(2026, 2, 2);                       // Monday 2 March 2026; time axis = hours from here
+const DAYS = 28, WIN = 7 * 24;                           // usual level: previous 7 days
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const p2 = n => String(n).padStart(2, '0');
+const D = h => new Date(BASE + Math.round(h * 60) * 60e3);
+const fmtT = h => { const d = D(h); return `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]}, ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
+const num = (v, k = 1) => { const r = +v.toFixed(k); return (r < 0 ? '−' : r > 0 ? '+' : '') + Math.abs(r).toFixed(k); };
+const unum = (v, k = 1) => Math.abs(v).toFixed(k);
+const pct = v => Math.round(v * 100) + '%';
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function rng(seed) { const u = mulberry32(seed); let sp = null;
+  return { u, n() { if (sp !== null) { const s = sp; sp = null; return s; } let a; do { a = u(); } while (a < 1e-12);
+    const b = u(), r = Math.sqrt(-2 * Math.log(a)); sp = r * Math.sin(2 * Math.PI * b); return r * Math.cos(2 * Math.PI * b); } }; }
+
+// slowly moving usual anxiety: low first week, higher in the middle, lower at the end
+const level = d => d < 8 ? -1.5 : d < 12 ? -1.5 + 1.9 * (d - 8) / 4 : d < 18 ? 0.4 : d < 23 ? 0.4 - 1.0 * (d - 18) / 5 : -0.6;
+function simulate(seed) {
+  const r = rng(seed), items = [], TAU = 4, SIG = 1.0;
+  for (let d = 0; d < DAYS; d++) for (const s of [9, 13, 17, 21]) {
+    const t = d * 24 + s + (r.u() * 1.5 - 0.75); if (r.u() < 0.15) continue; items.push({ t, ev: false }); }
+  [5 * 24 + 15, 13 * 24 + 11, 16 * 24 + 19, 22 * 24 + 10.5].forEach(t => items.push({ t, ev: true }));   // stressful events
+  items.sort((a, b) => a.t - b.t);
+  let z = 0, last = 0; const obs = [];
+  for (const it of items) { const f = Math.exp(-(it.t - last) / TAU); z = f * z + SIG * Math.sqrt(1 - f * f) * r.n(); last = it.t;
+    if (it.ev) { z += 2.2; continue; }
+    obs.push({ t: it.t, x: Math.max(-3, Math.min(3, Math.round(level(it.t / 24) + z + 0.35 * r.n()))) }); }
+  return obs;
+}
+const SEED = +(new URLSearchParams(location.search).get('seed') || 10);
+const OBS = simulate(SEED);
+
+/* ============ 2. The return-to-usual model ============ */
+function usual(t) { if (t < WIN) return null; let s = 0, n = 0;
+  for (const o of OBS) { if (o.t >= t) break; if (o.t >= t - WIN) { s += o.x; n++; } } return n >= 7 ? s / n : null; }
+const IV = [];
+for (let k = 1; k < OBS.length; k++) { const h = OBS[k].t - OBS[k - 1].t, m = usual(OBS[k].t);
+  if (h <= 24 && m !== null) IV.push({ k, h, t: OBS[k].t, tp: OBS[k - 1].t, x: OBS[k].x, xp: OBS[k - 1].x, m }); }
+const sse = tau => IV.reduce((a, v) => { const e = v.x - (v.m + Math.exp(-v.h / tau) * (v.xp - v.m)); return a + e * e; }, 0);
+const TAU = (() => { let lo = Math.log(0.5), hi = Math.log(48), bu = lo, bs = Infinity;
+  for (let i = 0; i <= 120; i++) { const u = lo + (hi - lo) * i / 120, s = sse(Math.exp(u)); if (s < bs) { bs = s; bu = u; } }
+  let a = bu - .05, b = bu + .05; const gr = (Math.sqrt(5) - 1) / 2;
+  for (let i = 0; i < 40; i++) { const c = b - gr * (b - a), d = a + gr * (b - a); if (sse(Math.exp(c)) < sse(Math.exp(d))) b = d; else a = c; }
+  return Math.exp((a + b) / 2); })();
+
+// the "current state" k: an interval where x, s, carried and g are all clearly visible
+const K = (() => { let best = null, bs = -1;
+  for (const v of IV) { if (v.t < 15 * 24 || v.t > 27.6 * 24 || v.h < 2.5 || v.h > 5.5) continue;
+    const ret = Math.exp(-v.h / TAU), sp = v.xp - v.m, c = ret * sp, E = v.m + c, g = v.x - E;
+    if (v.x === 0 || v.x === v.xp) continue;
+    const sc = Math.min(Math.abs(c) / .7, Math.abs(g) / .9, Math.abs(v.m) / .5, Math.abs(sp) / 1.6, Math.abs(v.x - v.m) / .8);
+    if (sc > bs) { bs = sc; best = Object.assign({}, v, { ret, sp, c, E, g, s: v.x - v.m, score: sc }); } }
+  return best; })();
+
+// step 2: the same raw value in a low period and in a high period
+const atTime = (day, hh, mm) => { const t = day * 24 + hh + mm / 60; return OBS.reduce((a, o) => Math.abs(o.t - t) < Math.abs(a.t - t) ? o : a); };
+const SAME = { a: atTime(6, 21, 10), b: atTime(16, 17, 16) };   // 8 March 21:10 and 18 March 17:16 (both −1)
+SAME.v = SAME.a.x;
+const M8 = usual(WIN);
+function mAt(t) { let s = 0, n = 0; for (const o of OBS) { if (o.t >= t) break; if (o.t >= t - WIN) { s += o.x; n++; } } return n >= 7 ? s / n : null; }
+const M0 = (() => { for (let t = 0; t < WIN; t += 0.25) if (mAt(t) !== null) return t; return WIN; })();
+
+/* ============ 3. Drawing ============ */
+const RGB = { n: [140, 140, 140], b: [0, 114, 178], w: [213, 94, 0] };
+const mix = (c1, c2, t) => `rgb(${c1.map((v, i) => Math.round(v + (c2[i] - v) * t)).join(',')})`;
+const valColor = v => v === 0 ? mix(RGB.n, RGB.n, 0) : mix(RGB.n, v < 0 ? RGB.b : RGB.w, Math.min(1, Math.abs(v) / 3));   // anxious: lower = better
+const devColor = d => Math.abs(d) < 1e-9 ? C.neutral : d < 0 ? C.better : C.worse;
+const FULL = [-6, DAYS * 24 + 6], FIRST8 = [-3, 8 * 24 + 3];
+const W8 = [K.t - 8 * 24, K.t + 34], W2 = [K.t - 34, K.t + 20];
+const YFULL = [-6, 6], YW8 = [-3.6, 3.6], YW2 = [-2.3, 3.1];          // wider y at full view, so zooming in is a real zoom
+
+function ticks(r) { const span = r[1] - r[0], vals = [], txt = [];
+  if (span > 240) { for (let d = Math.ceil((r[0] - 12) / 24); d * 24 + 12 <= r[1]; d++) { if (d < 0 || d >= DAYS) continue;
+      const dd = D(d * 24 + 12); vals.push(d * 24 + 12); txt.push(`${WD[dd.getUTCDay()]}<br>${dd.getUTCDate()}`); } }
+  else if (span > 80) { for (let d = Math.ceil((r[0] - 12) / 24); d * 24 + 12 <= r[1]; d++) { if (d < 0 || d >= DAYS + 1) continue;
+      const dd = D(d * 24 + 12); vals.push(d * 24 + 12); txt.push(`${WD[dd.getUTCDay()]} ${dd.getUTCDate()} ${MO[dd.getUTCMonth()]}`); } }
+  else { for (let h = Math.ceil(r[0] / 6) * 6; h <= r[1]; h += 6) { const dd = D(h);
+      vals.push(h); txt.push(h % 24 === 0 ? `00:00<br><b>${WD[dd.getUTCDay()]} ${dd.getUTCDate()} ${MO[dd.getUTCMonth()]}</b>` : `${p2(dd.getUTCHours())}:00`); } }
+  return { tickvals: vals, ticktext: txt }; }
+
+function baseShapes() { const s = [];
+  for (let d = 0; d < DAYS + 1; d++) { const wd = (D(d * 24 + 12).getUTCDay() + 6) % 7;     // 0 = Monday … 6 = Sunday
+    s.push({ type: 'rect', xref: 'x', yref: 'paper', x0: d * 24, x1: d * 24 + 24, y0: 0, y1: 1, layer: 'below', line: { width: 0 }, fillcolor: `rgba(0,0,0,${(0.015 + 0.01 * wd).toFixed(3)})` });
+    if (wd === 0) s.push({ type: 'line', xref: 'x', yref: 'paper', x0: d * 24, x1: d * 24, y0: 0, y1: 1, layer: 'below', line: { color: 'rgba(15,23,42,0.25)', dash: 'dot', width: 1 } }); }
+  s.push({ type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: 0, y1: 0, layer: 'below', line: { color: 'rgba(31,41,51,.6)', width: 1.6 } });
+  [[3.5, 40], [-40, -3.5]].forEach(([a, b]) => s.push({ type: 'rect', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: a, y1: b, layer: 'below', line: { width: 0 }, fillcolor: 'rgba(15,23,42,0.05)' }));
+  return s; }
+const vline = (t, y0, y1, color, dash, width) => ({ type: 'line', xref: 'x', yref: 'y', x0: t, x1: t, y0, y1, line: { color, dash, width } });
+const label = (x, y, text, o) => Object.assign({ x, y, xref: 'x', yref: 'y', text, showarrow: false, font: { size: 13, color: C.text }, bgcolor: 'rgba(255,255,255,.85)', borderpad: 2 }, o || {});
+
+function figure(sc) {
+  const data = [], shapes = baseShapes(), ann = [];
+  const shown = OBS.filter(o => o.t <= (sc.upTo ?? Infinity) + 1e-6);
+  const focusT = sc.focus || [];
+  const op = o => !focusT.length || focusT.some(t => Math.abs(t - o.t) < 1e-6) ? 1 : 0.32;
+  data.push({ type: 'scatter', mode: 'markers', x: shown.map(o => o.t), y: shown.map(o => o.x), name: 'observations',
+    marker: { symbol: 'square', size: 10, color: shown.map(o => valColor(o.x)), opacity: shown.map(op), line: { color: '#fff', width: 1 } },
+    customdata: shown.map(o => fmtT(o.t)), hovertemplate: '<b>%{customdata}</b><br>Anxious: %{y:+d}<extra></extra>' });
+  if (sc.band) { shapes.push({ type: 'rect', xref: 'x', yref: 'paper', x0: sc.band[0], x1: sc.band[1], y0: 0, y1: 1, layer: 'below', line: { width: 0 }, fillcolor: 'rgba(12,196,186,0.13)' });
+    ann.push({ xref: 'x', yref: 'paper', x: (sc.band[0] + sc.band[1]) / 2, y: 1, yanchor: 'bottom', showarrow: false, text: sc.bandLabel || '7 days', font: { size: 12, color: '#0B8C85' } }); }
+  if (sc.mSeg) { data.push({ type: 'scatter', mode: 'lines', x: [sc.mSeg[0], sc.mSeg[1]], y: [M8, M8], line: { color: '#000', width: 4 }, hoverinfo: 'skip' });
+    ann.push(label(sc.mSeg[1] + 1, M8, `<b><i>m</i><sub>k</sub> = ${num(M8)}</b>`, { xanchor: 'left' })); }
+  if (sc.mLine) { const xs = [], ys = []; for (let t = sc.mLine[0]; t <= sc.mLine[1] + 1e-9; t += 1) { xs.push(t); ys.push(mAt(t)); }
+    if (sc.mLine[1] > xs[xs.length - 1]) { xs.push(sc.mLine[1]); ys.push(mAt(sc.mLine[1])); }
+    data.push({ type: 'scatter', mode: 'lines', x: xs, y: ys, line: { color: C.usual, dash: 'dash', width: 2.5 }, hovertemplate: 'baseline: %{y:.2f}<extra></extra>' }); }
+  if (sc.mFlat) { data.push({ type: 'scatter', mode: 'lines', x: [W2[0], W2[1]], y: [K.m, K.m], line: { color: C.usual, dash: 'dash', width: 2.5 }, hovertemplate: `baseline now: ${num(K.m, 2)}<extra></extra>` });
+    ann.push(label(W2[0] + 1, K.m, `baseline ${num(K.m)}`, { xanchor: 'left', yanchor: K.m > 0 ? 'top' : 'bottom', yshift: K.m > 0 ? -4 : 4, font: { size: 12, color: C.usual } })); }
+  (sc.rings || []).forEach(r => { data.push({ type: 'scatter', mode: 'markers', x: [r.t], y: [r.y], marker: { symbol: 'circle-open', size: 26, color: C.text, line: { width: 2.5 } }, hoverinfo: 'skip' });
+    if (r.text) ann.push(label(r.t, r.y, r.text, { yshift: r.y > 1.5 ? -26 : 26, font: { size: 12 } })); });
+  if (sc.xMark) { const o = sc.xMark; shapes.push(vline(o.t, 0, o.x, C.text, 'dash', 2.5));
+    ann.push(label(o.t - 4, o.x / 2, `<b>answer: ${num(o.x, 0)}</b>`, { xanchor: 'right', font: { size: 13 } })); }
+  if (sc.mMarks) { const SUBS = ['k', 'k+n'], ms = sc.mMarks.map((o, i) => ({ t: o.t, m: mAt(o.t), k: SUBS[i] })), click = !sc.noClick;
+    ms.forEach(q => { shapes.push(vline(q.t + 3, 0, q.m, '#000', 'dash', 2));
+      ann.push(label(q.t + 7, q.m, `<b>baseline: ${num(q.m)}</b>`, { xanchor: 'left', yanchor: q.m < 0 ? 'top' : 'bottom', yshift: q.m < 0 ? -2 : 2, font: { size: 13 } }));
+      if (click) ann.push({ name: 'click', captureevents: true, xref: 'x', yref: 'y', x: q.t + 7, y: q.m, xanchor: 'left', yanchor: q.m < 0 ? 'bottom' : 'top', yshift: q.m < 0 ? 6 : -6, showarrow: false,
+        text: '<b>▸ click me</b>', font: { size: 12, color: '#fff' }, bgcolor: '#0B8C85', bordercolor: '#0B8C85', borderpad: 4 }); });
+    data.push({ type: 'scatter', mode: 'markers', name: 'mmark', x: ms.map(q => q.t + 3), y: ms.map(q => q.m),
+      marker: { symbol: 'line-ew', size: 26, color: '#000', line: { color: '#000', width: 4 } },
+      customdata: ms.map(q => [fmtT(q.t), q.t, q.k]), hovertemplate: 'baseline %{y:.2f}: average of the 7 days before %{customdata[0]}' + (click ? '<br><b>click to see them</b>' : '') + '<extra></extra>' });
+    if (click) data.push({ type: 'scatter', mode: 'markers', name: 'mmark', x: ms.map(q => q.t + 3), y: ms.map(q => q.m), customdata: ms.map(q => [fmtT(q.t), q.t, q.k]), marker: { size: 30, color: 'rgba(0,0,0,0.001)' }, hoverinfo: 'skip' }); }
+  if (sc.hk) { const yb = -1.85; shapes.push({ type: 'line', xref: 'x', yref: 'y', x0: K.tp, x1: K.t, y0: yb, y1: yb, line: { color: C.ret, width: 2 } });
+    [K.tp, K.t].forEach(t => shapes.push({ type: 'line', xref: 'x', yref: 'y', x0: t, x1: t, y0: yb - .12, y1: yb + .12, line: { color: C.ret, width: 2 } }));
+    ann.push(label((K.tp + K.t) / 2, yb, `${unum(K.h)} h apart`, { yanchor: 'top', yshift: -4, font: { size: 12, color: C.ret }, bgcolor: 'rgba(255,255,255,.9)' })); }
+  const span = sc.range[1] - sc.range[0], off = span * 0.016, side = { L: [], R: [] };
+  const tX = K.t - (sc.summary ? 2 * off : sc.sLine ? off : 0), tS = K.t + (sc.summary ? off : sc.xLine ? off : 0), tC = K.t - (sc.summary ? off : 0);
+  if (sc.xLine) { shapes.push(vline(tX, 0, K.x, C.text, 'dash', 2.5)); side.L.push({ t: tX, y: K.x / 2, text: `<b>answer now: ${num(K.x, 0)}</b>`, color: C.text }); }
+  if (sc.sLine) { shapes.push(vline(tS, K.m, K.x, C.dev, 'dot', 4)); side.R.push({ t: tS, y: (K.m + K.x) / 2, text: `<b>distance from baseline: ${num(K.s)}</b>`, color: C.dev }); }
+  if (sc.ret) { const xs = [], tt = sc.ret.taus, at = (t, tau) => K.m + Math.exp(-(t - K.tp) / tau) * K.sp;
+    for (let t = K.tp; t <= W2[1]; t += .1) xs.push(t);
+    (sc.ret.ghosts || []).forEach(g => data.push({ type: 'scatter', mode: 'lines', x: xs, y: xs.map(t => at(t, g)), line: { color: '#C3C9D2', width: 2 }, hoverinfo: 'skip' }));
+    data.push({ type: 'scatter', mode: 'lines', x: xs, y: xs.map(t => at(t, tt)), line: { color: C.ret, width: 3.5 },
+      hovertemplate: 'h = %{customdata[0]} h: retained %{customdata[1]} of the deviation<extra></extra>',
+      customdata: xs.map(t => [(t - K.tp).toFixed(1), pct(Math.exp(-(t - K.tp) / tt))]) });
+    const up = K.sp < 0 ? 1 : -1, rk = Math.exp(-K.h / tt);
+    data.push({ type: 'scatter', mode: 'markers', x: [K.t], y: [at(K.t, tt)], marker: { size: 11, color: '#fff', line: { color: C.ret, width: 2.5 } }, hoverinfo: 'skip' });
+    ann.push({ xref: 'x', yref: 'y', x: K.t, y: at(K.t, tt), text: `after ${unum(K.h)} h: <b>${pct(rk)}</b> remains`, showarrow: true, arrowcolor: '#9AA4B2', ax: 70, ay: 45 * up, xanchor: 'left', font: { size: 12 }, bgcolor: 'rgba(255,255,255,.9)' });
+    if (sc.ret.marks) [1, 12].forEach(h => { const y = at(K.tp + h, tt);
+      data.push({ type: 'scatter', mode: 'markers', x: [K.tp + h], y: [y], marker: { size: 9, color: C.ret }, hoverinfo: 'skip' });
+      ann.push({ xref: 'x', yref: 'y', x: K.tp + h, y, text: `after ${h} h: ${pct(Math.exp(-h / tt))}`, showarrow: true, arrowcolor: '#9AA4B2', ax: h === 1 ? -70 : 10, ay: h === 1 ? 40 * up : 50 * up, font: { size: 12 }, bgcolor: 'rgba(255,255,255,.9)' }); });
+    ann.push({ xref: 'x', yref: 'y', x: W2[1] - .5, y: at(W2[1] - .5, tt), xanchor: 'right', yanchor: up > 0 ? 'top' : 'bottom', yshift: up > 0 ? -8 : 8, showarrow: false,
+      text: `<b>${tt === TAU ? 'fading of the previous mood' : tt < TAU ? 'someone who settles quickly' : 'someone who settles slowly'}</b>`, font: { size: 13, color: C.ret }, bgcolor: 'rgba(255,255,255,.85)' }); }
+  if (sc.sPrev) { shapes.push(vline(K.tp, K.m, K.xp, C.dev, 'dot', 4));
+    ann.push(label(K.tp - .6, (K.m + K.xp) / 2, `${unum(K.sp)} ${K.sp < 0 ? 'below' : 'above'} baseline`, { xanchor: 'right', font: { size: 12, color: C.dev } })); }
+  if (sc.retCurve) { const xs = []; for (let t = K.tp; t <= W2[1]; t += .1) xs.push(t);
+    data.push({ type: 'scatter', mode: 'lines', x: xs, y: xs.map(t => K.m + Math.exp(-(t - K.tp) / TAU) * K.sp), line: { color: C.neutral, width: 3 }, hoverinfo: 'skip' }); }
+  if (sc.carried) { shapes.push(vline(tC, K.m, K.E, '#8C96A3', 'solid', 7));
+    (sc.summary ? side.L : side.R).push({ t: tC, y: (K.m + K.E) / 2, text: sc.summary ? `carried over: ${num(K.c)}` : `<b>carried over: ${num(K.c)}</b>`, color: '#5B6472', size: 12 }); }
+  if (sc.expected) { data.push({ type: 'scatter', mode: 'markers', x: [K.t], y: [K.E], marker: { size: 15, color: '#fff', line: { color: C.neutral, width: 3 } }, hovertemplate: `forecast: ${num(K.E, 2)}<extra></extra>` });
+    side.R.push({ t: K.t, y: K.E, text: sc.summary ? `forecast: ${num(K.E)}` : `<b>forecast: ${num(K.E)}</b>`, color: C.text, size: 12 }); }
+  if (sc.g) { ann.push({ xref: 'x', yref: 'y', axref: 'x', ayref: 'y', x: K.t, y: K.x, ax: K.t, ay: K.E, showarrow: true, arrowhead: 2, arrowsize: 1.1, arrowwidth: 4, arrowcolor: devColor(K.g), standoff: 7, text: '' });
+    side.R.push({ t: K.t, y: (K.E + K.x) / 2, text: `<b>unexpected change: ${num(K.g)}</b>`, color: devColor(K.g) }); }
+  // labels beside the column at k, pushed apart so they never overlap
+  const place = (arr, right) => { arr.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < arr.length; i++) if (arr[i].y - arr[i - 1].y < .42) arr[i].y = arr[i - 1].y + .42;
+    const over = arr.length ? arr[arr.length - 1].y - 3.3 : 0; if (over > 0) arr.forEach(a => { a.y -= over; });
+    const edge = right ? Math.max(...arr.map(a => a.t)) + off * 0.9 : Math.min(...arr.map(a => a.t)) - off * 0.9;
+    arr.forEach(a => ann.push(label(edge, a.y, a.text, { xanchor: right ? 'left' : 'right', font: { size: a.size || 13, color: a.color } }))); };
+  place(side.L, false); place(side.R, true);
+  const yr = sc.ret;
+  const layout = {
+    font: { family: 'system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif', color: C.text, size: 12 },
+    hovermode: 'closest', margin: { l: 62, r: 72, t: 30, b: 58 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: '#fff', showlegend: false,
+    hoverlabel: { bgcolor: '#fff', bordercolor: '#CBD5E1', font: { color: C.text } },
+    xaxis: Object.assign({ type: 'linear', range: sc.range.slice(), showgrid: true, gridcolor: C.grid, zeroline: false, linecolor: '#CBD5E1', fixedrange: true }, ticks(sc.range)),
+    yaxis: { range: sc.yr.slice(), tickvals: [-3, -2, -1, 0, 1, 2, 3], ticktext: ['−3', '−2', '−1', '<b>0</b>', '+1', '+2', '+3'], gridcolor: C.grid, zeroline: false, fixedrange: true,
+      title: { text: 'Anxious', standoff: 8 } },
+    yaxis2: { overlaying: 'y', side: 'right', range: [-0.06, 1.08], showgrid: false, zeroline: false, fixedrange: true,
+      tickvals: [], ticktext: [], tickfont: { color: C.ret },
+      title: { text: '', font: { color: C.ret, size: 12 }, standoff: 4 } },
+    shapes, annotations: ann };
+  return { data, layout };
+}
+
+/* ============ 4. The story ============ */
+const kPrevRing = { t: K.tp, y: K.xp, text: 'before' }, kRing = { t: K.t, y: K.x, text: '<b>now</b>' };
+const R = {
+  esm: 'Myin-Germeys et al. 2018, ESM in mental health research, <i>World Psychiatry</i>',
+  hg: 'Hamaker &amp; Grasman 2015, usual level from previous days, <i>Front Psychol</i>',
+  home: 'Kuppens, Oravecz &amp; Tuerlinckx 2010, the “home base” of affect, <i>J Pers Soc Psychol</i>',
+  inertia: 'Kuppens, Allen &amp; Sheeber 2010, emotional inertia, <i>Psychol Sci</i>',
+  houben: 'Houben et al. 2015, emotion dynamics and well-being, <i>Psychol Bull</i>',
+  hours: 'Voelkle &amp; Oud 2013; de Haan-Rietdijk et al. 2017, exact time between observations',
+  ou: 'Oravecz, Tuerlinckx &amp; Vandekerckhove 2011, Ornstein–Uhlenbeck model of affect, <i>Psychol Methods</i>',
+  rtm: 'Barnett et al. 2005, regression to the mean, <i>Int J Epidemiol</i>',
+  cf: 'Cronbach &amp; Furby 1970, residualised change, <i>Psychol Bull</i>',
+  all: 'Full list: document “DSS models schema”, section 6' };
+const mA = mAt(SAME.a.t), mB = mAt(SAME.b.t);
+const W4 = { range: W2, yr: YW2, upTo: K.t, mFlat: true, rings: [kPrevRing, kRing], focus: [K.tp, K.t] };
+const w4 = o => Object.assign({}, W4, o);
+const one = v => unum(v);            // 1 decimal, no sign
+const half = r => r > .45 && r < .55 ? 'about half' : `about ${pct(r)}`;
+// the scenes, identical in every version: only the words change
+const SC = {
+  s1: { range: FULL, yr: YFULL, rings: [{ t: SAME.a.t, y: SAME.a.x }], xMark: SAME.a },
+  s21: { range: FULL, yr: YFULL, rings: [{ t: SAME.a.t, y: SAME.a.x }, { t: SAME.b.t, y: SAME.b.x }], mMarks: [SAME.a, SAME.b] },
+  s22: { range: FULL, yr: YFULL, rings: [{ t: SAME.a.t, y: SAME.a.x }, { t: SAME.b.t, y: SAME.b.x }], mMarks: [SAME.a, SAME.b], noClick: true, mLine: [M0, DAYS * 24] },
+  s31: { range: W8, yr: YW8, upTo: K.t, mLine: [M0, K.t], rings: [kRing] },
+  s32: { range: W8, yr: YW8, upTo: K.t, mLine: [M0, K.t], rings: [kRing], band: [K.t - WIN, K.t], bandLabel: '7 days before now', xLine: true, sLine: true },
+  s41: w4({}), s42: w4({ ret: { taus: TAU, marks: true }, hk: true }), s43: w4({ ret: { taus: 1.5, ghosts: [TAU] }, hk: true }), s44: w4({ ret: { taus: 10, ghosts: [TAU, 1.5] }, hk: true }),
+  s51: w4({ hk: true, sPrev: true, retCurve: true, carried: true }), s52: w4({ hk: true, sPrev: true, retCurve: true, carried: true, expected: true }),
+  s6: w4({ hk: true, sPrev: true, retCurve: true, carried: true, expected: true, g: true }),
+  s7: w4({ sPrev: true, retCurve: true, carried: true, expected: true, g: true, xLine: true, sLine: true, summary: true }) };
+const summaryTable = () => `<table class="vals">
+          <tr><td>answer now</td><td></td><td>${num(K.x, 0)}</td></tr>
+          <tr><td>baseline</td><td></td><td>${num(K.m)}</td></tr>
+          <tr><td>distance from baseline</td><td></td><td>${num(K.s)}</td></tr>
+          <tr><td>carried over from before</td><td></td><td>${num(K.c)}</td></tr>
+          <tr><td>forecast</td><td></td><td>${num(K.E)}</td></tr>
+          <tr><td>unexpected change</td><td></td><td>${num(K.g)}</td></tr>
+        </table>`;
+const GLOSS = [
+  { at: [0, 0], name: 'An answer', def: 'one moment in the person’s day, from −3 to +3' },
+  { at: [1, 0], name: 'Personal baseline', def: 'the person’s usual level: the average of the previous 7 days' },
+  { at: [2, 1], name: 'Distance from baseline', def: '“How is the person now, compared with their usual?”' },
+  { at: [3, 0], name: 'Momentum (emotional inertia)', def: 'feelings do not reset between answers' },
+  { at: [3, 1], name: 'Fading', def: 'momentum shrinks with time, back towards the baseline' },
+  { at: [3, 3], name: 'Settling speed', def: 'a personal trait; the one thing the model learns from the data' },
+  { at: [4, 1], name: 'Forecast', def: 'baseline plus what the past leaves behind' },
+  { at: [5, 0], name: 'Surprise (unexpected change)', def: '“What changed beyond what we would expect?”' } ];
+const STEPS = [
+  { title: 'A month of someone’s mood', refs: [R.esm], subs: [
+    { sc: SC.s1, text: () => `<p>Four weeks of one (simulated) participant answering, up to 4 times a day: <i>“How anxious do you feel right now?”</i> Each square is one answer, from −3 to +3.</p>
+        <p>It looks noisy. The DSS turns this noise into a few things a clinician can read.</p>`,
+      note: '<b>In clinic terms:</b> one answer is like one blood-pressure reading. Useful, but only in context.' } ] },
+  { title: 'A number needs a baseline', refs: [R.hg, R.home], subs: [
+    { sc: SC.s21, text: () => `<p>Both circled answers are ${num(SAME.v, 0)}. In early March, that was a slightly anxious moment for this person; in mid-March, a calm one.</p>
+        <p>So the DSS gives every answer a <b>personal baseline</b>: the person's average over the previous 7 days.</p>
+        <p class="hint">▸ Press “click me” to see the days behind each baseline.</p>`,
+      note: '<b>Think of it like</b> a resting heart rate: the same reading can be normal for one person and high for another.' },
+    { sc: SC.s22, drawLine: 3500, text: () => `<p>Recomputed answer after answer, the baseline follows the person's slow changes, like the more anxious second half of March, without jumping at every single answer.</p>` } ] },
+  { title: 'Zooming in on “now”', refs: [R.hg], subs: [
+    { sc: SC.s31, zoom: 1400, text: () => `<p>Let's follow one moment, <b>now</b> (${fmtT(K.t)}).</p>` },
+    { sc: SC.s32, text: () => `<p>The person answers ${num(K.x, 0)}. Against their baseline (${num(K.m)}), they are <b>${one(K.s)} points ${K.s > 0 ? 'more' : 'less'} anxious than usual</b>.</p>
+        <p>Is that a big change? It depends on where they were just before.</p>` } ] },
+  { title: 'Moods have momentum', refs: [R.inertia, R.houben, R.hours], subs: [
+    { sc: SC.s41, zoom: 2600, text: () => `<p>Feelings do not reset between answers. If you were calm this afternoon, part of that calm is probably still with you this evening.</p>
+        <p>Psychologists call this <b>emotional inertia</b>.</p>` },
+    { sc: SC.s42, text: () => `<p>The previous answer came ${one(K.h)} hours earlier. The curve shows how a feeling drifts back towards the baseline: strong at first, then <b>fading</b>.</p>`,
+      note: '<b>Think of it like</b> a cup of tea cooling down: hot at first, then closer and closer to room temperature. Room temperature is the baseline.' },
+    { sc: SC.s43, text: () => `<p>Some people settle quickly: a feeling is mostly gone within an hour or two.</p>` },
+    { sc: SC.s44, text: () => `<p>In others, a feeling lingers for many hours.</p>
+        <p>This <b>settling speed</b> is a personal trait that research links to well-being. It is the one thing the model learns, from many answers over time.</p>` } ] },
+  { title: 'A forecast for “now”', refs: [R.ou], subs: [
+    { sc: SC.s51, text: () => `<p>At the previous answer the person was ${one(K.sp)} points ${K.sp < 0 ? 'calmer' : 'more anxious'} than usual.</p>
+        <p>${one(K.h)} hours later, ${half(K.ret)} of that is still expected to be there: ${one(K.c)} points carried over.</p>` },
+    { sc: SC.s52, text: () => `<p>Baseline plus what the past leaves behind gives a <b>forecast</b>: if nothing in particular happened, we would expect about ${num(K.E)}.</p>`,
+      note: '<b>Think of it like</b> a weather forecast: tomorrow will look a bit like today, drifting back towards the seasonal norm.' } ] },
+  { title: 'The surprise is the signal', refs: [R.rtm, R.cf], subs: [
+    { sc: SC.s6, text: () => `<p>The person answered ${num(K.x, 0)}: <b>${one(K.g)} points ${K.g > 0 ? 'more' : 'less'} anxious than forecast</b>.</p>
+        <p>This surprise, the <b>unexpected change</b>, is what the DSS looks at next: what happened, where the person was, who they were with. These are associations, not causes.</p>`,
+      note: '<b>Why not just compare with the previous answer?</b> Very calm or very anxious moments tend to be followed by more ordinary ones anyway. The forecast already accounts for this, so the change is not credited to whatever happened in between.' } ] },
+  { title: 'What a clinician can read', refs: [R.ou, R.hours, R.all], subs: [
+    { sc: SC.s7, text: () => `${summaryTable()}
+        <p style="margin-top:.6rem">Every model of the DSS answers one of two questions:</p>
+        <p><b>How is the person now, compared with their usual?</b> (distance from baseline)<br><b>What changed beyond what we would expect?</b> (unexpected change)</p>` } ] },
+];
+
+/* ============ 5. Navigation, legend, transitions ============ */
+const gd = document.getElementById('plot');
+const PCONF = { displayModeBar: false, responsive: true, scrollZoom: false };
+let step = 0, sub = 0, cur = { x: FULL.slice(), y: YFULL.slice() }, animTok = 0, flashTok = 0;
+
+const sw = {
+  obs: `<svg width="34" height="12"><rect x="2" y="2" width="8" height="8" fill="${C.better}"/><rect x="13" y="2" width="8" height="8" fill="${C.neutral}"/><rect x="24" y="2" width="8" height="8" fill="${C.worse}"/></svg>`,
+  m: `<svg width="30" height="12"><line x1="1" y1="6" x2="29" y2="6" stroke="${C.usual}" stroke-width="2.5" stroke-dasharray="6 4"/></svg>`,
+  mMark: `<svg width="22" height="14"><line x1="2" y1="7" x2="20" y2="7" stroke="#000" stroke-width="4"/></svg>`,
+  band: `<svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="rgba(12,196,186,.25)"/></svg>`,
+  ring: `<svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="none" stroke="${C.text}" stroke-width="2"/></svg>`,
+  x: `<svg width="14" height="22"><line x1="7" y1="1" x2="7" y2="21" stroke="${C.text}" stroke-width="2.5" stroke-dasharray="5 3"/></svg>`,
+  s: `<svg width="14" height="22"><line x1="7" y1="1" x2="7" y2="21" stroke="${C.dev}" stroke-width="3.5" stroke-dasharray="1.5 3" stroke-linecap="round"/></svg>`,
+  hk: `<svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="${C.ret}" stroke-width="2"/><line x1="2" y1="1" x2="2" y2="11" stroke="${C.ret}" stroke-width="2"/><line x1="28" y1="1" x2="28" y2="11" stroke="${C.ret}" stroke-width="2"/></svg>`,
+  curve: `<svg width="30" height="16"><path d="M1 15 C 8 6, 16 3, 29 2" fill="none" stroke="${C.neutral}" stroke-width="3"/></svg>`,
+  carried: `<svg width="14" height="22"><line x1="7" y1="2" x2="7" y2="20" stroke="#8C96A3" stroke-width="6"/></svg>`,
+  exp: `<svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="#fff" stroke="${C.neutral}" stroke-width="2.5"/></svg>`,
+  g: `<svg width="16" height="22"><line x1="8" y1="20" x2="8" y2="7" stroke="${C.worse}" stroke-width="3.5"/><path d="M3 9 L8 1 L13 9 z" fill="${C.worse}"/></svg>` };
+function legend(sc) {
+  const it = [[sw.obs, 'observation (anxious): blue = less, orange = more']];
+  if (sc.rings && sc.rings.length && !sc.rings[0].text) it.push([sw.ring, 'circled answer']);
+  if (sc.xMark || sc.xLine) it.push([sw.x, 'the answer, measured from 0']);
+  if (sc.mMarks) it.push([sw.mMark, 'baseline for each circled answer' + (sc.noClick ? '' : ' (press “click me”)')]);
+  if (sc.mLine || sc.mFlat) it.push([sw.m, (sc.mFlat ? 'baseline now' : 'baseline over time')]);
+  if (sc.band) it.push([sw.band, 'the 7 days averaged for the baseline']);
+  if (sc.sLine) it.push([sw.s, 'distance from baseline']);
+  if (sc.sPrev && !sc.sLine) it.push([sw.s, 'previous distance from baseline']);
+  if (sc.hk) it.push([sw.hk, 'time between the two answers']);
+  if (sc.ret) it.push([sw.curve, 'how the previous mood fades back to the baseline']);
+  if (sc.retCurve && !sc.ret) it.push([sw.curve, 'previous mood fading back to the baseline']);
+  if (sc.carried) it.push([sw.carried, 'carried over from before']);
+  if (sc.expected) it.push([sw.exp, 'forecast']);
+  if (sc.g) it.push([sw.g, 'unexpected change']);
+  document.getElementById('legend').innerHTML = it.map(([s, t]) => `<span class="it">${s}<span>${t}</span></span>`).join('');
+}
+
+let curSc = null;
+function draw(sc, xr, yr) { const f = figure(Object.assign({}, sc, { range: xr, yr })); cur = { x: xr.slice(), y: yr.slice() }; curSc = sc; const pr = Plotly.react(gd, f.data, f.layout, PCONF); bindClick(); return pr; }
+const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+// zoom like a camera: the span changes geometrically, the centre moves with it
+function zr(a, b, e) { const s0 = a[1] - a[0], s1 = b[1] - b[0], c0 = (a[0] + a[1]) / 2, c1 = (b[0] + b[1]) / 2;
+  const s = s0 * Math.pow(s1 / s0, e), w = Math.abs(s0 - s1) < 1e-9 ? e : (s0 - s) / (s0 - s1), c = c0 + (c1 - c0) * w; return [c - s / 2, c + s / 2]; }
+function tween(sc, from, to, dur) { const tok = ++animTok, t0 = performance.now();
+  draw(sc, from.x, from.y);
+  const frame = now => { if (tok !== animTok) return; const p = Math.min(1, (now - t0) / dur), e = ease(p);
+    const x = zr(from.x, to.x, e), y = zr(from.y, to.y, e); cur = { x, y }; const t = ticks(x);
+    Plotly.relayout(gd, { 'xaxis.range': x, 'yaxis.range': y, 'xaxis.tickvals': t.tickvals, 'xaxis.ticktext': t.ticktext });
+    if (p < 1) requestAnimationFrame(frame); };
+  requestAnimationFrame(frame); }
+
+// click on an m_k marker: the observations of the 7 days before it flash for 1 second
+function flash(t) { const tok = ++flashTok, win = OBS.filter(o => o.t >= t - WIN && o.t < t - 1e-9);
+  const base = (gd.layout.shapes || []).slice(), n = gd.data.length, t0 = performance.now(), DUR = 1800;
+  const band = a => ({ type: 'rect', xref: 'x', yref: 'paper', x0: t - WIN, x1: t - 0.5, y0: 0, y1: 1, layer: 'below', line: { width: 0 }, fillcolor: `rgba(12,196,186,${(0.11 * a).toFixed(3)})` });
+  Plotly.addTraces(gd, { type: 'scatter', mode: 'markers', x: win.map(o => o.t), y: win.map(o => o.x), hoverinfo: 'skip', opacity: 0,
+    marker: { symbol: 'square', size: 13, color: win.map(o => valColor(o.x)), line: { color: '#3A4350', width: 1 } } });
+  let last = 0;
+  const frame = now => { if (tok !== flashTok || gd.data.length !== n + 1) return; const p = Math.min(1, (now - t0) / DUR);
+    if (p >= 1) { Plotly.deleteTraces(gd, n); Plotly.relayout(gd, { shapes: base }); return; }
+    if (now - last > 40) { last = now; const a = 0.7 * Math.pow(Math.sin(Math.PI * 2 * p), 2);      // two slow, soft pulses
+      Plotly.restyle(gd, { opacity: a }, [n]); Plotly.relayout(gd, { shapes: base.concat([band(a)]) }); }
+    requestAnimationFrame(frame); };
+  requestAnimationFrame(frame); }
+let bound = false;
+function bindClick() { if (bound || !gd.on) return; bound = true; gd.on('plotly_click', ev => { const p = ev.points && ev.points[0]; if (!p || !curSc || !curSc.mMarks) return;
+  if (p.data.name === 'mmark' && !curSc.noClick) flash(p.customdata[1]); });
+  gd.on('plotly_clickannotation', ev => { const a = ev && ev.annotation; if (!a || !curSc || !curSc.mMarks || curSc.noClick || a.name !== 'click') return;
+    flash(a.x - 7); }); }
+
+function show(dir) {
+  animTok++; flashTok++;
+  const S = STEPS[step], X = S.subs[sub], sc = X.sc;
+  document.getElementById('banner').hidden = step !== 0;
+  document.getElementById('count').textContent = `Step ${step + 1} of ${STEPS.length}`;
+  document.getElementById('title').innerHTML = S.title;
+  document.getElementById('text').innerHTML = X.text() + (X.note ? `<div class="analogy">${X.note}</div>` : '');
+  document.getElementById('clicks').innerHTML = S.subs.length > 1 ? S.subs.map((_, i) => `<i class="${i <= sub ? 'on' : ''}"></i>`).join('') + `<span>&nbsp;${sub + 1}/${S.subs.length}</span>` : '';
+  document.querySelectorAll('#dots button').forEach((b, i) => { b.setAttribute('aria-current', String(i === step)); b.classList.toggle('done', i < step); });
+  document.getElementById('back').disabled = step === 0 && sub === 0;
+  document.getElementById('next').disabled = step === STEPS.length - 1 && sub === S.subs.length - 1;
+  document.getElementById('refs').innerHTML = '<b>References</b> · ' + S.refs.join(' · ');
+  legend(sc);
+  const before = e => e.at[0] < step || (e.at[0] === step && e.at[1] <= sub), isNew = e => e.at[0] === step && e.at[1] === sub;
+  const gl = GLOSS.filter(before).reverse();     // newest on top
+  document.getElementById('gloss').innerHTML = '<h3>Key ideas</h3><table>' + gl.map(e => `<tr class="${isNew(e) ? 'new' : ''}"><td><b>${e.name}</b><br><span class="d">${e.def}</span></td></tr>`).join('') + '</table>';
+  const to = { x: sc.range, y: sc.yr }, same = ['x', 'y'].every(a => Math.abs(cur[a][0] - to[a][0]) < 1e-6 && Math.abs(cur[a][1] - to[a][1]) < 1e-6);
+  const dur = dir > 0 ? (X.zoom || 900) : (STEPS[step + (sub === S.subs.length - 1 ? 1 : 0)] || S).subs[0].zoom || 900;
+  if (dir > 0 && X.drawLine) { const tok = ++animTok, t0 = performance.now(), a = sc.mLine[0], b = sc.mLine[1]; let last = 0;
+    const frame = now => { if (tok !== animTok) return; const p = Math.min(1, (now - t0) / X.drawLine);
+      if (now - last > 33 || p === 1) { last = now; draw(Object.assign({}, sc, { mLine: [a, a + (b - a) * p] }), to.x, to.y); }
+      if (p < 1) requestAnimationFrame(frame); };
+    requestAnimationFrame(frame); }
+  else if (dir !== 0 && !same) tween(sc, { x: cur.x.slice(), y: cur.y.slice() }, to, dur);
+  else draw(sc, to.x, to.y);
+}
+function next() { const S = STEPS[step]; if (sub < S.subs.length - 1) sub++; else if (step < STEPS.length - 1) { step++; sub = 0; } else return; show(1); }
+function back() { if (sub > 0) sub--; else if (step > 0) { step--; sub = STEPS[step].subs.length - 1; } else return; show(-1); }
+
+document.getElementById('dots').innerHTML = STEPS.map((s, i) => `<button type="button" aria-label="Step ${i + 1}" data-i="${i}"></button>`).join('');
+document.querySelectorAll('#dots button').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.i, d = i > step ? 1 : i < step ? -1 : 0; step = i; sub = 0; show(d); }));
+document.getElementById('next').addEventListener('click', next);
+document.getElementById('back').addEventListener('click', back);
+document.getElementById('restart').addEventListener('click', () => { step = 0; sub = 0; show(-1); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); } });
+
+window.DEMO = { OBS, IV, TAU, K, SAME, M8 };   // for inspection only
+show(0);
+})();
+</script>
+</body>
+</html>
