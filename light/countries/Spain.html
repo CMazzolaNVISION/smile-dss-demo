@@ -297,7 +297,48 @@
     .help-dict dd { margin: 0; color: var(--text); }
     @media (max-width: 600px) { .help-dict { grid-template-columns: 1fr; } .help-dict dd { margin-bottom: .3rem; } }
     .help-pop__title { font-weight: 700; margin-bottom: .45rem; }
+    /* Data and Print buttons of the title bar: outlined like the dictionary, in their own colours */
+    .help-btn--data, .help-btn--data:hover { color: #7C3AED; background: var(--surface);
+      box-shadow: inset 0 0 0 2px #7C3AED, 0 4px 10px rgba(0, 0, 0, .15); }
+    .help-btn--print, .help-btn--print:hover { color: #334155; background: var(--surface);
+      box-shadow: inset 0 0 0 2px #64748B, 0 4px 10px rgba(0, 0, 0, .15); }
+    [data-theme="dark"] .help-btn--print, [data-theme="dark"] .help-btn--print:hover { color: #CBD5E1; }
+    .help-btn--print[aria-busy="true"] { opacity: .55; cursor: progress; }
+    .help-pop--data { border-top: 5px solid #7C3AED; width: min(560px, 92vw); }
+    .nav-warnings { margin-left: auto; }
+    /* Print mode (/print/<dashboard>, ?print=1): every tab, no controls */
+    .print-mode .page-loader, .print-mode .help-buttons, .print-mode .page-toolbar, .print-mode [data-tabs],
+    .print-mode .title-bar__left, .print-mode .header-actions nav, .print-mode .header-actions button,
+    .print-mode .header-actions .button, .print-mode [data-guide-start], .print-mode .path-next,
+    .print-mode .guide-pulse, .print-mode .hover-hint { display: none !important; }
+    .print-mode [data-tab-panel] { display: grid !important; }
+    .print-mode .print-tab-title { margin: 1.6rem 0 .2rem; padding-bottom: .3rem; border-bottom: 3px solid #2F3A4A;
+                                   font-size: 1.35rem; break-after: avoid; }
+    .print-mode .card { break-inside: avoid; box-shadow: none; }
+    .help-buttons--lg .help-pop--info { width: min(600px, 92vw); }
     .help-pop__body { white-space: normal; }
+    /* the "i" panels (dashboards/utils/texts.md): short paragraphs, small headings, lists, colour chips */
+    .help-pop__body p { margin: 0 0 .55rem; }
+    .help-pop__body p:last-child { margin-bottom: 0; }
+    .help-pop__body .hp-h { margin: .8rem 0 .3rem; font-size: .78rem; letter-spacing: .05em; text-transform: uppercase;
+                            color: var(--muted); font-weight: 700; }
+    .help-pop__body .hp-h:first-child { margin-top: 0; }
+    .help-pop__body .hp-list { margin: 0 0 .55rem; padding-left: 1.1rem; }
+    .help-pop__body .hp-list li { margin: .18rem 0; }
+    .help-pop__body .hp-list li::marker { color: #6366f1; }
+    .help-pop__body .hp-note { padding: .45rem .7rem; border-radius: 8px; background: color-mix(in srgb, #6366f1 10%, var(--surface));
+                               border-left: 3px solid #6366f1; }
+    .hp-chip { display: inline-block; padding: 0 .4rem; border-radius: 6px; font-weight: 600; line-height: 1.45; }
+    .hp-chip--better { background: #E8890C; color: #fff; }
+    .hp-chip--worse { background: #0072B2; color: #fff; }
+    .hp-chip--neutral { background: #8C8C8C; color: #fff; }
+    .hp-chip--key { background: var(--surface-2, #F0F2F5); color: var(--text); border: 1px solid var(--border);
+                    font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 500; font-size: .85em; }
+    .help-dict dd p { margin: 0; }
+    .help-pop__body .hp-table { border-collapse: collapse; margin: .2rem 0 .6rem; font-size: .85rem; }
+    .help-pop__body .hp-table th, .help-pop__body .hp-table td { padding: .2rem .7rem .2rem 0; text-align: right; }
+    .help-pop__body .hp-table th:first-child, .help-pop__body .hp-table td:first-child { text-align: left; }
+    .help-pop__body .hp-table th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); }
     .help-pop .alert {
       display: flex; gap: .55rem; align-items: flex-start; margin: 0 0 .5rem; padding: .55rem .7rem;
       border-radius: 10px; background: color-mix(in srgb, #f59e0b 13%, var(--surface));
@@ -549,6 +590,11 @@
     @media print { .page-loader { display: none !important; } }
   </style>
 
+  <style>
+    .scope-note { margin: 1.2rem 0 .4rem; padding: .6rem .9rem; border-top: 1px solid var(--border, #D0D5DD);
+                  font-size: .82rem; color: var(--muted, #667085); text-align: center; }
+    .scope-note b { color: inherit; }
+  </style>
   
 <style>
   .participant { display: flex; flex-direction: column; gap: .35rem; padding: .9rem 1rem; border: 1px solid var(--border);
@@ -583,7 +629,6 @@
   a.demo-off { pointer-events: none; }
 </style>
 </head>
-
 <body>
 <div class="demo-banner" role="note"><span>Demo - synthetic data, not real participants</span><a href="../index.html">Start again from the country selection</a></div>
   <div class="page-loader" id="pageLoader" role="status" aria-live="polite">
@@ -647,7 +692,7 @@
   <div class="arm-filter" role="group" aria-label="Filter by study arm">
     <span class="small">Study arm:</span>
     <button type="button" data-arm="" aria-pressed="true">All (13)</button>
-    <button type="button" data-arm="nf" aria-pressed="false">No feedback (6)</button><button type="button" data-arm="f" aria-pressed="false">Feedback (7)</button>
+    <button type="button" data-arm="nf" aria-pressed="false">No feedback (5)</button><button type="button" data-arm="f" aria-pressed="false">Feedback (8)</button>
     
   </div>
   
@@ -675,69 +720,50 @@
       </div>
     
       <div class="participant"
-           data-arm="nf">
-        <div class="participant__head">
-          <strong>Charlie Synth</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
-        </div>
-        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">female</span></span></div>
-        <div class="participant__id">UserID 2604200c-654a-c946-38eb-e4935c278f49</div>
-        
-        <div class="seq-badges">
-          
-            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
-               title="Open sequence 3">
-              <b>Sequence 3 →</b>
-              <span>ESM days 42 · game 1 · diary 1</span>
-            </a>
-          
-        </div>
-      </div>
-    
-      <div class="participant"
            data-arm="f">
         <div class="participant__head">
-          <strong>Dani Pseudo</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
-        </div>
-        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): Feedback">Arm: Feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">female</span></span></div>
-        <div class="participant__id">UserID 2e204aa7-b6bc-6620-0beb-a77052e1662b</div>
-        
-        <div class="seq-badges">
-          
-            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
-               title="Open sequence 3">
-              <b>Sequence 3 →</b>
-              <span>ESM days 42 · game 1 · diary 1</span>
-            </a>
-          
-        </div>
-      </div>
-    
-      <div class="participant"
-           data-arm="nf">
-        <div class="participant__head">
-          <strong>Finn Testa</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
-        </div>
-        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">female</span></span></div>
-        <div class="participant__id">UserID 295eab38-89f9-4f73-2abd-c5255adf567f</div>
-        
-        <div class="seq-badges">
-          
-            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
-               title="Open sequence 3">
-              <b>Sequence 3 →</b>
-              <span>ESM days 42 · game 1 · diary 1</span>
-            </a>
-          
-        </div>
-      </div>
-    
-      <div class="participant"
-           data-arm="f">
-        <div class="participant__head">
-          <strong>Lou Mock</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
+          <strong>Hugo Placebo</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
         </div>
         <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): Feedback">Arm: Feedback</span><span class="dchip" title="Age group">Young Adults</span><span class="dchip" title="Gender identity">male</span></span></div>
-        <div class="participant__id">UserID 7ae3604e-f144-eadd-5771-be4149b2ff67</div>
+        <div class="participant__id">UserID 7e6c543e-c4dd-81a1-58a5-fc68440f11e1</div>
+        
+        <div class="seq-badges">
+          
+            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
+               title="Open sequence 3">
+              <b>Sequence 3 →</b>
+              <span>ESM days 42 · game 1 · diary 1</span>
+            </a>
+          
+        </div>
+      </div>
+    
+      <div class="participant"
+           data-arm="nf">
+        <div class="participant__head">
+          <strong>Kim Synth</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
+        </div>
+        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Young Adults</span><span class="dchip" title="Gender identity">female</span></span></div>
+        <div class="participant__id">UserID 7dae8d05-ba87-1c68-5bfd-bd67a79c938c</div>
+        
+        <div class="seq-badges">
+          
+            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
+               title="Open sequence 3">
+              <b>Sequence 3 →</b>
+              <span>ESM days 42 · game 1 · diary 1</span>
+            </a>
+          
+        </div>
+      </div>
+    
+      <div class="participant"
+           data-arm="nf">
+        <div class="participant__head">
+          <strong>Lara Sample</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
+        </div>
+        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">male</span></span></div>
+        <div class="participant__id">UserID 695142a8-373a-3e0e-7e29-fc8c47742d0b</div>
         
         <div class="seq-badges">
           
@@ -753,10 +779,10 @@
       <div class="participant"
            data-arm="f">
         <div class="participant__head">
-          <strong>Mika Model</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
+          <strong>Maja Mock</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
         </div>
         <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): Feedback">Arm: Feedback</span><span class="dchip" title="Age group">Young Adults</span><span class="dchip" title="Gender identity">male</span></span></div>
-        <div class="participant__id">UserID 22c8162e-fe58-4b25-6f79-49d1e649199c</div>
+        <div class="participant__id">UserID 74f870a2-3d53-4311-6de8-1f43bddb9a65</div>
         
         <div class="seq-badges">
           
@@ -770,12 +796,31 @@
       </div>
     
       <div class="participant"
-           data-arm="nf">
+           data-arm="f">
         <div class="participant__head">
           <strong>Milan Fiction</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
         </div>
-        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">male</span></span></div>
-        <div class="participant__id">UserID 10ee32cf-5abc-5cd8-2f16-5be02482616f</div>
+        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): Feedback">Arm: Feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">male</span></span></div>
+        <div class="participant__id">UserID 649deb6f-20eb-30eb-5aac-4fa1a1f0bfe1</div>
+        
+        <div class="seq-badges">
+          
+            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
+               title="Open sequence 3">
+              <b>Sequence 3 →</b>
+              <span>ESM days 42 · game 1 · diary 1</span>
+            </a>
+          
+        </div>
+      </div>
+    
+      <div class="participant"
+           data-arm="nf">
+        <div class="participant__head">
+          <strong>Milan Model</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
+        </div>
+        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Young Adults</span><span class="dchip" title="Gender identity">male</span></span></div>
+        <div class="participant__id">UserID 0c9384c6-b1fb-72bd-45c9-458616204aaa</div>
         
         <div class="seq-badges">
           
@@ -791,86 +836,86 @@
       <div class="participant"
            data-arm="f">
         <div class="participant__head">
-          <strong>Nico Model</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
-        </div>
-        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): Feedback">Arm: Feedback</span><span class="dchip" title="Age group">Young Adults</span><span class="dchip" title="Gender identity">female</span></span></div>
-        <div class="participant__id">UserID 7a92f211-142b-9ea1-1fad-446d74d8bbc5</div>
-        
-        <div class="seq-badges">
-          
-            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
-               title="Open sequence 3">
-              <b>Sequence 3 →</b>
-              <span>ESM days 42 · game 1 · diary 1</span>
-            </a>
-          
-        </div>
-      </div>
-    
-      <div class="participant"
-           data-arm="nf">
-        <div class="participant__head">
-          <strong>Oskar Testa</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
-        </div>
-        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Young Adults</span><span class="dchip" title="Gender identity">female</span></span></div>
-        <div class="participant__id">UserID 0d0c42bc-0bb2-9626-55c0-d384c2b36891</div>
-        
-        <div class="seq-badges">
-          
-            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
-               title="Open sequence 3">
-              <b>Sequence 3 →</b>
-              <span>ESM days 42 · game 1 · diary 1</span>
-            </a>
-          
-        </div>
-      </div>
-    
-      <div class="participant"
-           data-arm="nf">
-        <div class="participant__head">
-          <strong>Sasha Dummy</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
-        </div>
-        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Young Adults</span><span class="dchip" title="Gender identity">female</span></span></div>
-        <div class="participant__id">UserID 26d610d3-fb02-319b-6b26-42e306e47bc0</div>
-        
-        <div class="seq-badges">
-          
-            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
-               title="Open sequence 3">
-              <b>Sequence 3 →</b>
-              <span>ESM days 42 · game 1 · diary 1</span>
-            </a>
-          
-        </div>
-      </div>
-    
-      <div class="participant"
-           data-arm="nf">
-        <div class="participant__head">
-          <strong>Theo Proxy</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
-        </div>
-        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">male</span></span></div>
-        <div class="participant__id">UserID 53714772-d9d4-32bd-1101-4b30b3e58fcc</div>
-        
-        <div class="seq-badges">
-          
-            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
-               title="Open sequence 3">
-              <b>Sequence 3 →</b>
-              <span>ESM days 42 · game 1 · diary 1</span>
-            </a>
-          
-        </div>
-      </div>
-    
-      <div class="participant"
-           data-arm="f">
-        <div class="participant__head">
-          <strong>Tom Synth</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
+          <strong>Nico Synth</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
         </div>
         <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): Feedback">Arm: Feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">male</span></span></div>
-        <div class="participant__id">UserID 6be42baa-6361-06d8-3ce2-ff8bd509a174</div>
+        <div class="participant__id">UserID 365c5a0a-ef94-48eb-2a3b-2e9aef2818f8</div>
+        
+        <div class="seq-badges">
+          
+            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
+               title="Open sequence 3">
+              <b>Sequence 3 →</b>
+              <span>ESM days 42 · game 1 · diary 1</span>
+            </a>
+          
+        </div>
+      </div>
+    
+      <div class="participant"
+           data-arm="nf">
+        <div class="participant__head">
+          <strong>Nina Placebo</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
+        </div>
+        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Young Adults</span><span class="dchip" title="Gender identity">female</span></span></div>
+        <div class="participant__id">UserID 20352505-4f72-a520-2d4e-a47ee99f1cad</div>
+        
+        <div class="seq-badges">
+          
+            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
+               title="Open sequence 3">
+              <b>Sequence 3 →</b>
+              <span>ESM days 42 · game 1 · diary 1</span>
+            </a>
+          
+        </div>
+      </div>
+    
+      <div class="participant"
+           data-arm="f">
+        <div class="participant__head">
+          <strong>Robin Sample</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
+        </div>
+        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): Feedback">Arm: Feedback</span><span class="dchip" title="Age group">Young Adults</span><span class="dchip" title="Gender identity">female</span></span></div>
+        <div class="participant__id">UserID 58f63c61-dfda-2315-0257-0596cdec3c2e</div>
+        
+        <div class="seq-badges">
+          
+            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
+               title="Open sequence 3">
+              <b>Sequence 3 →</b>
+              <span>ESM days 42 · game 1 · diary 1</span>
+            </a>
+          
+        </div>
+      </div>
+    
+      <div class="participant"
+           data-arm="nf">
+        <div class="participant__head">
+          <strong>Sam Placebo</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
+        </div>
+        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): No feedback">Arm: No feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">female</span></span></div>
+        <div class="participant__id">UserID 445fd2ad-d287-045e-3846-e8adcbc73076</div>
+        
+        <div class="seq-badges">
+          
+            <a class="seq-badge demo-off" aria-disabled="true" title="Not available in the demo: a synthetic background participant"
+               title="Open sequence 3">
+              <b>Sequence 3 →</b>
+              <span>ESM days 42 · game 1 · diary 1</span>
+            </a>
+          
+        </div>
+      </div>
+    
+      <div class="participant"
+           data-arm="f">
+        <div class="participant__head">
+          <strong>Sasha Proxy</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
+        </div>
+        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): Feedback">Arm: Feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">female</span></span></div>
+        <div class="participant__id">UserID 1579b141-6ba8-2a0d-1dfa-ab6c0a653740</div>
         
         <div class="seq-badges">
           
@@ -888,8 +933,8 @@
         <div class="participant__head">
           <strong>Zoe Model</strong> <span class="rb rb--adequate" title="Sufficient ESM data. This participant&#39;s data was used to train the machine learning models. For this participant, inference result is not available"><svg class="rb-meter" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="2.4" height="4" rx=".6" class="on"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6" class="on"/><rect x="8.6" y="2" width="2.4" height="9" rx=".6" class="on"/></svg>Sufficient ESM data</span>
         </div>
-        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): Feedback">Arm: Feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">male</span></span></div>
-        <div class="participant__id">UserID 2d133ad5-6e01-55c7-0baf-bfc8e382f917</div>
+        <div><span class="demo-chips"><span class="dchip dchip--arm" title="Study arm (randomisation): Feedback">Arm: Feedback</span><span class="dchip" title="Age group">Adolescents</span><span class="dchip" title="Gender identity">female</span></span></div>
+        <div class="participant__id">UserID 35c4e4c4-e15d-0d58-0513-fb3609fd0cd1</div>
         
         <div class="seq-badges">
           
@@ -906,6 +951,12 @@
   
 </div>
 
+
+    <footer class="scope-note" role="note">
+      <b>Research prototype.</b> The SMILE DSS is exploratory and research-oriented. It describes changes of mood over
+      time; it is not a diagnostic tool. It is designed to support, not replace, the conversation between clinicians and
+      the people they care for.
+    </footer>
   </div>
 
   <!-- Keyboard handling to keep tooltips open if needed -->
@@ -1137,6 +1188,19 @@
           if (push) history.replaceState(null, "", "#" + id);
         }
         buttons.forEach((b) => b.addEventListener("click", () => open(b.dataset.tab, true)));
+        if (document.body.classList.contains("print-mode")) {
+          // printing: every tab, one after the other, each under its own title
+          buttons.forEach((b) => {
+            const panel = document.querySelector(`[data-tab-panel="${b.dataset.tab}"]`);
+            if (!panel) return;
+            panel.hidden = false;
+            const h = document.createElement("h2");
+            h.className = "print-tab-title";
+            h.textContent = b.textContent.trim();
+            panel.prepend(h);
+          });
+          return;
+        }
         const fromHash = location.hash.slice(1);
         open(buttons.some((b) => b.dataset.tab === fromHash) ? fromHash : buttons[0].dataset.tab, false);
       });
@@ -1187,6 +1251,26 @@
   <script type="application/json" id="dss-guide">{"labels": {"back": "Back", "finish": "Finish", "next": "Next", "of": "of", "skip": "Skip tour"}, "onboarding": [{"target": ".role-legend", "text": "The badges say whether a participant was used to train the models, is a demo participant, or has limited data.", "title": "2 \u00b7 Who is who"}, {"target": ".arm-filter", "text": "Show only one study arm, if you need it.", "title": "Filter"}, {"click": true, "target": ".participant .seq-badge", "text": "Click a sequence badge to open that participant\u0027s summary.", "title": "Choose a participant"}], "page": "participant_select", "tour": [{"target": ".role-legend", "text": "The badges say whether a participant was used to train the models, is a demo participant, or has limited data.", "title": "2 \u00b7 Who is who"}, {"target": ".arm-filter", "text": "Show only one study arm, if you need it.", "title": "Filter"}, {"click": true, "target": ".participant .seq-badge", "text": "Click a sequence badge to open that participant\u0027s summary.", "title": "Choose a participant"}]}</script>
   <script src="../../static/guide/guide.js"></script>
   
+  <script>
+    // Print to PDF: the server opens this dashboard with every tab, under the participant's name,
+    // saves the PDF in dss_private/printouts/ and returns it (/print/<dashboard>).
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-print]");
+      if (!btn || btn.getAttribute("aria-busy") === "true") return;
+      btn.setAttribute("aria-busy", "true");
+      const url = "/print/" + btn.dataset.print + location.search;
+      fetch(url, { credentials: "same-origin" }).then(async (r) => {
+        if (!r.ok) throw new Error(await r.text());
+        const blob = await r.blob();
+        const name = (r.headers.get("X-Saved-As") || "dashboard.pdf");
+        const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+        document.body.append(a); a.click(); a.remove();
+        const where = r.headers.get("X-Saved-In");
+        if (where) alert("PDF saved as " + name + " in " + where + " (and downloaded).");
+      }).catch((err) => alert("The PDF could not be made: " + String(err.message || err).slice(0, 300)))
+        .finally(() => btn.removeAttribute("aria-busy"));
+    });
+  </script>
 
 <script id="demo-router">
 /* Static demo: forms and the theme switch go to pre-rendered pages instead of the server. */

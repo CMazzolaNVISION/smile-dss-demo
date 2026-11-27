@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>SMILE DSS — how the DSS reads mood over time (notation)</title>
+<title>SMILE DSS — Return-to-Usual Residual Model (notation)</title>
 <script src="../plotly.min.js" charset="utf-8"></script>
 <style>
   :root {
@@ -75,6 +75,14 @@
   .gloss td:first-child { white-space:nowrap; font-family:Georgia,'Times New Roman',serif; font-size:.95rem; width:1%; }
   .gloss td .d { color:var(--muted); font-size:.8rem; }
   .gloss tr.new td { background:#E6FAF8; }
+  .inshort { margin-top:.6rem; padding:.55rem .75rem; border-left:4px solid var(--titlebar-bg); background:var(--surface-2); border-radius:0 .5rem .5rem 0; font-size:.92rem; }
+  .plotwrap { position:relative; }
+  .intro { position:absolute; inset:0; z-index:5; background:var(--surface); overflow:auto; padding:1.2rem 1.6rem; opacity:0; pointer-events:none; transition:opacity .45s; }
+  .intro.on { opacity:1; pointer-events:auto; }
+  .intro h2 { margin:0 0 .8rem; font-size:1.5rem; }
+  .intro .lead2 { max-width:52rem; font-size:1.06rem; }
+  .intro .lead2 p { margin:0 0 .75rem; }
+  .intro .inshort { font-size:1rem; max-width:52rem; }
   .hint { color:#0B8C85; font-weight:600; font-size:.92rem; }
   table.vals td:first-child { font-family:Georgia,'Times New Roman',serif; white-space:nowrap; }
   table.vals td:nth-child(2) { color:var(--muted); font-size:.82rem; }
@@ -93,7 +101,7 @@
 <div class="wrap">
   <header class="title-bar">
     <div>
-      <h1>How the DSS reads mood over time</h1>
+      <h1>Return-to-Usual Residual Model</h1>
       <div class="sub">Explanation of the scientific rationale underlying the rule-based model of mood dynamics</div>
     </div>
     <div class="who">SMILE · Decision Support System</div>
@@ -107,7 +115,7 @@
           <span style="background:rgba(0,0,0,.015)"></span><span style="background:rgba(0,0,0,.035)"></span><span style="background:rgba(0,0,0,.055)"></span><span style="background:rgba(0,0,0,.075)"></span>
           Sun</span>
       </div>
-      <div id="plot"></div>
+      <div class="plotwrap"><div id="plot"></div><div id="intro" class="intro" aria-live="polite"></div></div>
       <div class="legend" id="legend"></div>
       <div class="refs" id="refs"></div>
     </section>
@@ -164,7 +172,7 @@ function simulate(seed) {
     obs.push({ t: it.t, x: Math.max(-3, Math.min(3, Math.round(level(it.t / 24) + z + 0.35 * r.n()))) }); }
   return obs;
 }
-const SEED = +(new URLSearchParams(location.search).get('seed') || 10);
+const SEED = 10;
 const OBS = simulate(SEED);
 
 /* ============ 2. The return-to-usual model ============ */
@@ -315,41 +323,45 @@ const XK = V('x', 'k'), XK1 = V('x', 'k−1'), MK = V('m', 'k'), SK = V('s', 'k'
 const TA = '<i>τ</i>', RK = '<i>e</i><sup>−<i>h</i><sub>k</sub>/<i>τ</i></sup>';
 // each symbol enters the glossary at the click (step, sub) where it is also drawn
 const GLOSS = [
-  { at: [0, 0], sym: XK, name: 'Observed mood', def: 'rating at observation k' },
-  { at: [1, 0], sym: MK, name: 'Usual mood level', def: 'mean of the observations in the 7 days before k (without k)' },
-  { at: [1, 0], sym: 'k+n', name: 'A later observation', def: 'n observations after k' },
-  { at: [2, 0], sym: 'k', name: 'Current observation', def: 'the last visible observation' },
-  { at: [2, 1], sym: SK, name: 'Deviation from usual mood', def: `${SK} = ${XK} − ${MK}` },
-  { at: [3, 0], sym: 'k−1', name: 'Previous observation', def: 'the observation before k' },
-  { at: [3, 1], sym: HK, name: 'Inter-observation interval', def: 'hours between k−1 and k' },
-  { at: [3, 1], sym: RK, name: 'Inertia retention factor', def: 'proportion of the previous deviation retained after h hours' },
-  { at: [3, 1], sym: TA, name: 'Emotional inertia', def: 'in hours; the only number estimated from the data' },
-  { at: [4, 0], sym: CK, name: 'Inertia-retained deviation', def: `previous deviation, adjusted for its decay: ${RK} · (${XK1} − ${MK})` },
-  { at: [4, 1], sym: EK, name: 'Expected mood', def: `usual mood level plus retained deviation: ${MK} + ${CK}` },
-  { at: [5, 0], sym: GK, name: 'Unexpected mood deviation', def: `${GK} = ${XK} − ${EK}` } ];
+  { at: [1, 0], sym: XK, name: 'Observed mood', def: 'rating at observation k' },
+  { at: [2, 0], sym: MK, name: 'Usual mood level', def: 'mean of the observations in the 7 days before k (without k)' },
+  { at: [2, 0], sym: 'k+n', name: 'A later observation', def: 'n observations after k' },
+  { at: [3, 0], sym: 'k', name: 'Current observation', def: 'the last visible observation' },
+  { at: [3, 1], sym: SK, name: 'Deviation from usual mood', def: `${SK} = ${XK} − ${MK}` },
+  { at: [4, 0], sym: 'k−1', name: 'Previous observation', def: 'the observation before k' },
+  { at: [4, 1], sym: HK, name: 'Inter-observation interval', def: 'hours between k−1 and k' },
+  { at: [4, 1], sym: RK, name: 'Inertia retention factor', def: 'proportion of the previous deviation retained after h hours' },
+  { at: [4, 1], sym: TA, name: 'Emotional inertia', def: 'in hours; the only number estimated from the data' },
+  { at: [5, 0], sym: CK, name: 'Inertia-retained deviation', def: `previous deviation, adjusted for its decay: ${RK} · (${XK1} − ${MK})` },
+  { at: [5, 1], sym: EK, name: 'Expected mood', def: `usual mood level plus retained deviation: ${MK} + ${CK}` },
+  { at: [6, 0], sym: GK, name: 'Unexpected mood deviation', def: `${GK} = ${XK} − ${EK}` } ];
 const R = {
-  esm: 'Myin-Germeys et al. 2018, ESM in mental health research, <i>World Psychiatry</i>',
-  hg: 'Hamaker &amp; Grasman 2015, usual level from previous days, <i>Front Psychol</i>',
-  home: 'Kuppens, Oravecz &amp; Tuerlinckx 2010, the “home base” of affect, <i>J Pers Soc Psychol</i>',
-  inertia: 'Kuppens, Allen &amp; Sheeber 2010, emotional inertia, <i>Psychol Sci</i>',
-  houben: 'Houben et al. 2015, emotion dynamics and well-being, <i>Psychol Bull</i>',
-  hours: 'Voelkle &amp; Oud 2013; de Haan-Rietdijk et al. 2017, exact time between observations',
-  ou: 'Oravecz, Tuerlinckx &amp; Vandekerckhove 2011, Ornstein–Uhlenbeck model of affect, <i>Psychol Methods</i>',
-  rtm: 'Barnett et al. 2005, regression to the mean, <i>Int J Epidemiol</i>',
-  cf: 'Cronbach &amp; Furby 1970, residualised change, <i>Psychol Bull</i>',
-  all: 'Full list: document “DSS models schema”, section 6' };
+  kup: 'Kuppens, Allen &amp; Sheeber 2010, emotional inertia, <i>Psychol Sci</i>',
+  ou30: 'Uhlenbeck &amp; Ornstein 1930, the Ornstein–Uhlenbeck process, <i>Phys Rev</i>',
+  orav: 'Oravecz, Tuerlinckx &amp; Vandekerckhove 2011, Ornstein–Uhlenbeck model applied to affect, <i>Psychol Methods</i>',
+  dhr: 'de Haan-Rietdijk, Voelkle, Keijsers &amp; Hamaker 2017, unequally spaced ESM data, <i>Front Psychol</i>',
+  bring: 'Bringmann et al. 2017, time-varying autoregressive models (changing baseline), <i>Psychol Methods</i>',
+  dss7: '<i>the 7-day window and the past-only rule are DSS choices</i>',
+  rtm: 'Barnett, van der Pols &amp; Dobson 2005, regression to the mean, <i>Int J Epidemiol</i>',
+  cf: 'Cronbach &amp; Furby 1970, residualized change, <i>Psychol Bull</i>' };
 const minus = v => v < 0 ? `− ${unum(v)}` : `+ ${unum(v)}`;
 const mA = mAt(SAME.a.t), mB = mAt(SAME.b.t);
 const W4 = { range: W2, yr: YW2, upTo: K.t, mFlat: true, rings: [kPrevRing, kRing], focus: [K.tp, K.t] };
 const w4 = o => Object.assign({}, W4, o);
 
 const STEPS = [
-  { title: 'Observed mood ' + XK, refs: [R.esm], subs: [
+  { title: 'Why a Return-to-Usual Residual Model', refs: [R.kup, R.ou30, R.orav, R.dhr, R.bring, R.rtm, R.cf], subs: [
+    { sc: { range: FULL, yr: YFULL }, text: () => `<p>Read the introduction on the left: it explains why the DSS uses this model.</p><p>The tour then builds the model step by step on one participant's data. Press <b>Next</b> (or →) to start.</p>`, intro: () => `<p>Mood fluctuates around a person-specific <b>usual level</b>, and deviations from it partly persist over time. This is <b>emotional inertia</b>: the tendency of an emotional state to predict the next one.</p>
+        <p>ESM observations arrive at unequal intervals, so the DSS represents this carry-over in continuous time, with a <b>retention factor</b> that depends on the hours elapsed since the previous observation.</p>
+        <p>The usual level is <b>local</b>: the mean of the previous seven days. It can change slowly, and current or future answers never enter it.</p>
+        <p>The <b>unexpected mood deviation</b> is what remains once the return to the usual level and the carry-over are removed. This addresses regression to the mean and gives a residualized change score.</p>
+        <div class="inshort"><b>In short.</b> The Return-to-Usual Residual Model is a local-baseline Ornstein–Uhlenbeck residual model. Mood is expected to return to the participant's trailing seven-day usual level, while part of the previous deviation persists according to the time elapsed. The unexpected mood deviation is the residual change not explained by this trajectory.</div>` } ] },
+  { title: 'Observed mood ' + XK, refs: [R.kup], subs: [
     { sc: { range: FULL, yr: YFULL, rings: [{ t: SAME.a.t, y: SAME.a.x }], xMark: SAME.a },
       text: () => `<p>Up to 4 times a day the participant rates how <b>anxious</b> they feel, on a 7-point Likert scale (−3 to +3 in the DSS). Each square is one observation.</p>
         <p>For an observation k (circled), the rating is the <b>observed mood</b> ${XK} = ${num(SAME.a.x, 0)}.</p>
         <p><b>Which parameters can we use or extract to analyse how mood changes over time?</b></p>` } ] },
-  { title: 'Usual mood level ' + MK, refs: [R.hg, R.home], subs: [
+  { title: 'Usual mood level ' + MK, refs: [R.bring, R.dss7], subs: [
     { sc: { range: FULL, yr: YFULL, rings: [{ t: SAME.a.t, y: SAME.a.x }, { t: SAME.b.t, y: SAME.b.x }], mMarks: [SAME.a, SAME.b] },
       text: () => `<p>The two circled observations, k and a later one k+n, have the same value: ${XK} = ${V('x', 'k+n')} = ${num(SAME.v, 0)}. But the person is in different periods: one with low values, one with high values.</p>
         <p>So for each observation k we compute the <b>usual mood level</b> ${MK}: the mean of the observations in the 7 days before k, without ${XK} itself. Here ${MK} = ${num(mA)} and ${V('m', 'k+n')} = ${num(mB)}.</p>
@@ -358,14 +370,14 @@ const STEPS = [
       text: () => `<p>${MK} changes over time: it is computed for every observation, over the 7 days before it. The line joins all of them.</p>
         <p>It is usually fairly stable, but it can vary.</p>
 ` } ] },
-  { title: 'Deviation from usual mood ' + SK, refs: [R.hg], subs: [
+  { title: 'Deviation from usual mood ' + SK, refs: [R.bring], subs: [
     { sc: { range: W8, yr: YW8, upTo: K.t, mLine: [M0, K.t], rings: [kRing] }, zoom: 1400,
       text: () => `<p>Take the current observation <b>k</b>: the last visible one (${fmtT(K.t)}).</p>` },
     { sc: { range: W8, yr: YW8, upTo: K.t, mLine: [M0, K.t], rings: [kRing], band: [K.t - WIN, K.t], bandLabel: '7 days before k', xLine: true, sLine: true },
       text: () => `<p>${XK} = ${num(K.x, 0)}: observed mood at k.</p>
         <p>${MK} = ${num(K.m)}: usual mood level, from the 7 days before k (shaded).</p>
         <p>${SK} = ${XK} − ${MK} = <b>${num(K.s)}</b>: <b>deviation from usual mood</b> at k.</p>` } ] },
-  { title: 'Emotional inertia ' + TA, refs: [R.inertia, R.houben, R.hours], subs: [
+  { title: 'Emotional inertia ' + TA, refs: [R.kup, R.ou30, R.orav, R.dhr], subs: [
     { sc: w4({}), zoom: 2600,
       text: () => `<p>${MK} is not enough: mood is very variable.</p>
         <p>The previous observation <b>k−1</b> also counts. ${XK1} influences ${XK}. This is <b>emotional inertia</b>.</p>` },
@@ -378,7 +390,7 @@ const STEPS = [
     { sc: w4({ ret: { taus: 10, ghosts: [TAU, 1.5] }, hk: true }),
       text: () => `<p>With a large ${TA} (10 h), the deviation lasts longer.</p>
         <p>${TA} is the only number estimated from the data. To estimate it we need a set of repeated measurements: many pairs of consecutive observations over time.</p>` } ] },
-  { title: 'Retained deviation ' + CK + ' and expected mood ' + EK, refs: [R.ou], subs: [
+  { title: 'Retained deviation ' + CK + ' and expected mood ' + EK, refs: [R.ou30, R.orav], subs: [
     { sc: w4({ hk: true, sPrev: true, retCurve: true, carried: true }),
       text: () => `<p>With the inertia retention factor we can calculate ${CK}, the <b>inertia-retained deviation</b>: the previous deviation, adjusted for its decay over ${HK}.</p>
         <p>${CK} = ${RK} · (${XK1} − ${MK}) = ${unum(K.ret, 2)} × (${num(K.xp, 0)} − ${K.m < 0 ? '(' + num(K.m) + ')' : unum(K.m)}) = <b>${num(K.c)}</b></p>` },
@@ -391,7 +403,7 @@ const STEPS = [
       text: () => `<p>However, between k−1 and k many things may have happened, leading to a mood different from what we could expect from ${MK} and inertia.</p>
         <p>The <b>unexpected mood deviation</b> is what inertia cannot explain.</p>
         <p>${GK} = ${XK} − ${EK} = ${num(K.x, 0)} − (${num(K.E)}) = <b>${num(K.g)}</b></p>` } ] },
-  { title: 'Summary at observation k', refs: [R.ou, R.hours, R.all], subs: [
+  { title: 'Summary at observation k', refs: [R.orav, R.rtm, R.cf], subs: [
     { sc: w4({ sPrev: true, retCurve: true, carried: true, expected: true, g: true, xLine: true, sLine: true, summary: true }),
       text: () => `<table class="vals">
           <tr><td>${XK}</td><td>observed mood</td><td>${num(K.x, 0)}</td></tr>
@@ -486,9 +498,13 @@ function show(dir) {
   document.getElementById('next').disabled = step === STEPS.length - 1 && sub === S.subs.length - 1;
   document.getElementById('refs').innerHTML = '<b>References</b> · ' + S.refs.join(' · ');
   legend(sc);
+  const ib = document.getElementById('intro');
+  if (X.intro) { ib.innerHTML = `<h2>${S.title}</h2><div class="lead2">${X.intro()}</div>`; ib.classList.add('on'); document.getElementById('legend').innerHTML = ''; }
+  else ib.classList.remove('on');
+  document.querySelector('.box__head').style.visibility = X.intro ? 'hidden' : 'visible';
   const before = e => e.at[0] < step || (e.at[0] === step && e.at[1] <= sub), isNew = e => e.at[0] === step && e.at[1] === sub;
   const gl = GLOSS.filter(before).reverse();     // newest on top
-  document.getElementById('gloss').innerHTML = '<h3>Symbols</h3><table>' + gl.map(e => `<tr class="${isNew(e) ? 'new' : ''}"><td>${e.sym}</td><td><b>${e.name}</b><br><span class="d">${e.def}</span></td></tr>`).join('') + '</table>';
+  document.getElementById('gloss').innerHTML = !gl.length ? '' : '<h3>Symbols</h3><table>' + gl.map(e => `<tr class="${isNew(e) ? 'new' : ''}"><td>${e.sym}</td><td><b>${e.name}</b><br><span class="d">${e.def}</span></td></tr>`).join('') + '</table>';
   const to = { x: sc.range, y: sc.yr }, same = ['x', 'y'].every(a => Math.abs(cur[a][0] - to[a][0]) < 1e-6 && Math.abs(cur[a][1] - to[a][1]) < 1e-6);
   const dur = dir > 0 ? (X.zoom || 900) : (STEPS[step + (sub === S.subs.length - 1 ? 1 : 0)] || S).subs[0].zoom || 900;
   if (dir > 0 && X.drawLine) { const tok = ++animTok, t0 = performance.now(), a = sc.mLine[0], b = sc.mLine[1]; let last = 0;

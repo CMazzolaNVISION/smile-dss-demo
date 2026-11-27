@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>SMILE DSS — how the DSS reads mood over time (story)</title>
+<title>SMILE DSS — Return-to-Usual Residual Model (story)</title>
 <script src="../plotly.min.js" charset="utf-8"></script>
 <style>
   :root {
@@ -79,6 +79,14 @@
   .analogy b { color:#0B8C85; }
   .panel table.vals td:first-child { font-family:inherit; white-space:normal; }
   .gloss td:first-child { font-family:inherit; font-size:.84rem; white-space:normal; width:auto; }
+  .inshort { margin-top:.6rem; padding:.55rem .75rem; border-left:4px solid var(--titlebar-bg); background:var(--surface-2); border-radius:0 .5rem .5rem 0; font-size:.92rem; }
+  .plotwrap { position:relative; }
+  .intro { position:absolute; inset:0; z-index:5; background:var(--surface); overflow:auto; padding:1.2rem 1.6rem; opacity:0; pointer-events:none; transition:opacity .45s; }
+  .intro.on { opacity:1; pointer-events:auto; }
+  .intro h2 { margin:0 0 .8rem; font-size:1.5rem; }
+  .intro .lead2 { max-width:52rem; font-size:1.06rem; }
+  .intro .lead2 p { margin:0 0 .75rem; }
+  .intro .inshort { font-size:1rem; max-width:52rem; }
   .hint { color:#0B8C85; font-weight:600; font-size:.92rem; }
   table.vals td:first-child { font-family:Georgia,'Times New Roman',serif; white-space:nowrap; }
   table.vals td:nth-child(2) { color:var(--muted); font-size:.82rem; }
@@ -97,7 +105,7 @@
 <div class="wrap">
   <header class="title-bar">
     <div>
-      <h1>How the DSS reads mood over time</h1>
+      <h1>Return-to-Usual Residual Model</h1>
       <div class="sub">A short story of how the DSS turns mood ratings into information for clinicians</div>
     </div>
     <div class="who">SMILE · Decision Support System</div>
@@ -111,7 +119,7 @@
           <span style="background:rgba(0,0,0,.015)"></span><span style="background:rgba(0,0,0,.035)"></span><span style="background:rgba(0,0,0,.055)"></span><span style="background:rgba(0,0,0,.075)"></span>
           Sun</span>
       </div>
-      <div id="plot"></div>
+      <div class="plotwrap"><div id="plot"></div><div id="intro" class="intro" aria-live="polite"></div></div>
       <div class="legend" id="legend"></div>
       <div class="refs" id="refs"></div>
     </section>
@@ -168,7 +176,7 @@ function simulate(seed) {
     obs.push({ t: it.t, x: Math.max(-3, Math.min(3, Math.round(level(it.t / 24) + z + 0.35 * r.n()))) }); }
   return obs;
 }
-const SEED = +(new URLSearchParams(location.search).get('seed') || 10);
+const SEED = 10;
 const OBS = simulate(SEED);
 
 /* ============ 2. The return-to-usual model ============ */
@@ -315,16 +323,14 @@ function figure(sc) {
 /* ============ 4. The story ============ */
 const kPrevRing = { t: K.tp, y: K.xp, text: 'before' }, kRing = { t: K.t, y: K.x, text: '<b>now</b>' };
 const R = {
-  esm: 'Myin-Germeys et al. 2018, ESM in mental health research, <i>World Psychiatry</i>',
-  hg: 'Hamaker &amp; Grasman 2015, usual level from previous days, <i>Front Psychol</i>',
-  home: 'Kuppens, Oravecz &amp; Tuerlinckx 2010, the “home base” of affect, <i>J Pers Soc Psychol</i>',
-  inertia: 'Kuppens, Allen &amp; Sheeber 2010, emotional inertia, <i>Psychol Sci</i>',
-  houben: 'Houben et al. 2015, emotion dynamics and well-being, <i>Psychol Bull</i>',
-  hours: 'Voelkle &amp; Oud 2013; de Haan-Rietdijk et al. 2017, exact time between observations',
-  ou: 'Oravecz, Tuerlinckx &amp; Vandekerckhove 2011, Ornstein–Uhlenbeck model of affect, <i>Psychol Methods</i>',
-  rtm: 'Barnett et al. 2005, regression to the mean, <i>Int J Epidemiol</i>',
-  cf: 'Cronbach &amp; Furby 1970, residualised change, <i>Psychol Bull</i>',
-  all: 'Full list: document “DSS models schema”, section 6' };
+  kup: 'Kuppens, Allen &amp; Sheeber 2010, emotional inertia, <i>Psychol Sci</i>',
+  ou30: 'Uhlenbeck &amp; Ornstein 1930, the Ornstein–Uhlenbeck process, <i>Phys Rev</i>',
+  orav: 'Oravecz, Tuerlinckx &amp; Vandekerckhove 2011, Ornstein–Uhlenbeck model applied to affect, <i>Psychol Methods</i>',
+  dhr: 'de Haan-Rietdijk, Voelkle, Keijsers &amp; Hamaker 2017, unequally spaced ESM data, <i>Front Psychol</i>',
+  bring: 'Bringmann et al. 2017, time-varying autoregressive models (changing baseline), <i>Psychol Methods</i>',
+  dss7: '<i>the 7-day window and the past-only rule are DSS choices</i>',
+  rtm: 'Barnett, van der Pols &amp; Dobson 2005, regression to the mean, <i>Int J Epidemiol</i>',
+  cf: 'Cronbach &amp; Furby 1970, residualized change, <i>Psychol Bull</i>' };
 const mA = mAt(SAME.a.t), mB = mAt(SAME.b.t);
 const W4 = { range: W2, yr: YW2, upTo: K.t, mFlat: true, rings: [kPrevRing, kRing], focus: [K.tp, K.t] };
 const w4 = o => Object.assign({}, W4, o);
@@ -350,38 +356,43 @@ const summaryTable = () => `<table class="vals">
           <tr><td>unexpected change</td><td></td><td>${num(K.g)}</td></tr>
         </table>`;
 const GLOSS = [
-  { at: [0, 0], name: 'An answer', def: 'one moment in the person’s day, from −3 to +3' },
-  { at: [1, 0], name: 'Personal baseline', def: 'the person’s usual level: the average of the previous 7 days' },
-  { at: [2, 1], name: 'Distance from baseline', def: '“How is the person now, compared with their usual?”' },
-  { at: [3, 0], name: 'Momentum (emotional inertia)', def: 'feelings do not reset between answers' },
-  { at: [3, 1], name: 'Fading', def: 'momentum shrinks with time, back towards the baseline' },
-  { at: [3, 3], name: 'Settling speed', def: 'a personal trait; the one thing the model learns from the data' },
-  { at: [4, 1], name: 'Forecast', def: 'baseline plus what the past leaves behind' },
-  { at: [5, 0], name: 'Surprise (unexpected change)', def: '“What changed beyond what we would expect?”' } ];
+  { at: [1, 0], name: 'An answer', def: 'one moment in the person’s day, from −3 to +3' },
+  { at: [2, 0], name: 'Personal baseline', def: 'the person’s usual level: the average of the previous 7 days' },
+  { at: [3, 1], name: 'Distance from baseline', def: '“How is the person now, compared with their usual?”' },
+  { at: [4, 0], name: 'Momentum (emotional inertia)', def: 'feelings do not reset between answers' },
+  { at: [4, 1], name: 'Fading', def: 'momentum shrinks with time, back towards the baseline' },
+  { at: [4, 3], name: 'Settling speed', def: 'a personal trait; the one thing the model learns from the data' },
+  { at: [5, 1], name: 'Forecast', def: 'baseline plus what the past leaves behind' },
+  { at: [6, 0], name: 'Surprise (unexpected change)', def: '“What changed beyond what we would expect?”' } ];
 const STEPS = [
-  { title: 'A month of someone’s mood', refs: [R.esm], subs: [
+  { title: 'Why we built this model', refs: [R.kup, R.ou30, R.orav, R.dhr, R.bring, R.rtm, R.cf], subs: [
+    { sc: { range: FULL, yr: YFULL }, text: () => `<p>Read the introduction on the left: it explains why the DSS uses this model.</p><p>The tour then builds the model step by step on one participant's data. Press <b>Next</b> (or →) to start.</p>`, intro: () => `<p>A clinician looking at weeks of mood ratings wants to know one thing: <i>did something really change?</i></p>
+        <p>That is harder than it looks. Everyone has their own usual level; feelings linger and then fade; people answer at irregular times. And a very anxious moment is often followed by a calmer one anyway, with or without help.</p>
+        <p>The <b>Return-to-Usual Residual Model</b> separates the predictable part (the drift back to usual, and what lingers from before) from the part nobody could have predicted. That remainder, the surprise, is what the DSS shows and explains.</p>
+        <div class="inshort"><b>In short.</b> Expect mood to return to the person's own recent normal, let the past linger for a while, and look at what is left.</div>` } ] },
+  { title: 'A month of someone’s mood', refs: [R.kup], subs: [
     { sc: SC.s1, text: () => `<p>Four weeks of one (simulated) participant answering, up to 4 times a day: <i>“How anxious do you feel right now?”</i> Each square is one answer, from −3 to +3.</p>
         <p>It looks noisy. The DSS turns this noise into a few things a clinician can read.</p>`,
       note: '<b>In clinic terms:</b> one answer is like one blood-pressure reading. Useful, but only in context.' } ] },
-  { title: 'A number needs a baseline', refs: [R.hg, R.home], subs: [
+  { title: 'A number needs a baseline', refs: [R.bring, R.dss7], subs: [
     { sc: SC.s21, text: () => `<p>Both circled answers are ${num(SAME.v, 0)}. In early March, that was a slightly anxious moment for this person; in mid-March, a calm one.</p>
         <p>So the DSS gives every answer a <b>personal baseline</b>: the person's average over the previous 7 days.</p>
         <p class="hint">▸ Press “click me” to see the days behind each baseline.</p>`,
       note: '<b>Think of it like</b> a resting heart rate: the same reading can be normal for one person and high for another.' },
     { sc: SC.s22, drawLine: 3500, text: () => `<p>Recomputed answer after answer, the baseline follows the person's slow changes, like the more anxious second half of March, without jumping at every single answer.</p>` } ] },
-  { title: 'Zooming in on “now”', refs: [R.hg], subs: [
+  { title: 'Zooming in on “now”', refs: [R.bring], subs: [
     { sc: SC.s31, zoom: 1400, text: () => `<p>Let's follow one moment, <b>now</b> (${fmtT(K.t)}).</p>` },
     { sc: SC.s32, text: () => `<p>The person answers ${num(K.x, 0)}. Against their baseline (${num(K.m)}), they are <b>${one(K.s)} points ${K.s > 0 ? 'more' : 'less'} anxious than usual</b>.</p>
         <p>Is that a big change? It depends on where they were just before.</p>` } ] },
-  { title: 'Moods have momentum', refs: [R.inertia, R.houben, R.hours], subs: [
+  { title: 'Moods have momentum', refs: [R.kup, R.ou30, R.orav, R.dhr], subs: [
     { sc: SC.s41, zoom: 2600, text: () => `<p>Feelings do not reset between answers. If you were calm this afternoon, part of that calm is probably still with you this evening.</p>
         <p>Psychologists call this <b>emotional inertia</b>.</p>` },
     { sc: SC.s42, text: () => `<p>The previous answer came ${one(K.h)} hours earlier. The curve shows how a feeling drifts back towards the baseline: strong at first, then <b>fading</b>.</p>`,
       note: '<b>Think of it like</b> a cup of tea cooling down: hot at first, then closer and closer to room temperature. Room temperature is the baseline.' },
     { sc: SC.s43, text: () => `<p>Some people settle quickly: a feeling is mostly gone within an hour or two.</p>` },
     { sc: SC.s44, text: () => `<p>In others, a feeling lingers for many hours.</p>
-        <p>This <b>settling speed</b> is a personal trait that research links to well-being. It is the one thing the model learns, from many answers over time.</p>` } ] },
-  { title: 'A forecast for “now”', refs: [R.ou], subs: [
+        <p>This <b>settling speed</b> is a personal trait. It is the one thing the model learns, from many answers over time.</p>` } ] },
+  { title: 'A forecast for “now”', refs: [R.ou30, R.orav], subs: [
     { sc: SC.s51, text: () => `<p>At the previous answer the person was ${one(K.sp)} points ${K.sp < 0 ? 'calmer' : 'more anxious'} than usual.</p>
         <p>${one(K.h)} hours later, ${half(K.ret)} of that is still expected to be there: ${one(K.c)} points carried over.</p>` },
     { sc: SC.s52, text: () => `<p>Baseline plus what the past leaves behind gives a <b>forecast</b>: if nothing in particular happened, we would expect about ${num(K.E)}.</p>`,
@@ -390,7 +401,7 @@ const STEPS = [
     { sc: SC.s6, text: () => `<p>The person answered ${num(K.x, 0)}: <b>${one(K.g)} points ${K.g > 0 ? 'more' : 'less'} anxious than forecast</b>.</p>
         <p>This surprise, the <b>unexpected change</b>, is what the DSS looks at next: what happened, where the person was, who they were with. These are associations, not causes.</p>`,
       note: '<b>Why not just compare with the previous answer?</b> Very calm or very anxious moments tend to be followed by more ordinary ones anyway. The forecast already accounts for this, so the change is not credited to whatever happened in between.' } ] },
-  { title: 'What a clinician can read', refs: [R.ou, R.hours, R.all], subs: [
+  { title: 'What a clinician can read', refs: [R.orav, R.rtm, R.cf], subs: [
     { sc: SC.s7, text: () => `${summaryTable()}
         <p style="margin-top:.6rem">Every model of the DSS answers one of two questions:</p>
         <p><b>How is the person now, compared with their usual?</b> (distance from baseline)<br><b>What changed beyond what we would expect?</b> (unexpected change)</p>` } ] },
@@ -478,9 +489,13 @@ function show(dir) {
   document.getElementById('next').disabled = step === STEPS.length - 1 && sub === S.subs.length - 1;
   document.getElementById('refs').innerHTML = '<b>References</b> · ' + S.refs.join(' · ');
   legend(sc);
+  const ib = document.getElementById('intro');
+  if (X.intro) { ib.innerHTML = `<h2>${S.title}</h2><div class="lead2">${X.intro()}</div>`; ib.classList.add('on'); document.getElementById('legend').innerHTML = ''; }
+  else ib.classList.remove('on');
+  document.querySelector('.box__head').style.visibility = X.intro ? 'hidden' : 'visible';
   const before = e => e.at[0] < step || (e.at[0] === step && e.at[1] <= sub), isNew = e => e.at[0] === step && e.at[1] === sub;
   const gl = GLOSS.filter(before).reverse();     // newest on top
-  document.getElementById('gloss').innerHTML = '<h3>Key ideas</h3><table>' + gl.map(e => `<tr class="${isNew(e) ? 'new' : ''}"><td><b>${e.name}</b><br><span class="d">${e.def}</span></td></tr>`).join('') + '</table>';
+  document.getElementById('gloss').innerHTML = !gl.length ? '' : '<h3>Key ideas</h3><table>' + gl.map(e => `<tr class="${isNew(e) ? 'new' : ''}"><td><b>${e.name}</b><br><span class="d">${e.def}</span></td></tr>`).join('') + '</table>';
   const to = { x: sc.range, y: sc.yr }, same = ['x', 'y'].every(a => Math.abs(cur[a][0] - to[a][0]) < 1e-6 && Math.abs(cur[a][1] - to[a][1]) < 1e-6);
   const dur = dir > 0 ? (X.zoom || 900) : (STEPS[step + (sub === S.subs.length - 1 ? 1 : 0)] || S).subs[0].zoom || 900;
   if (dir > 0 && X.drawLine) { const tok = ++animTok, t0 = performance.now(), a = sc.mLine[0], b = sc.mLine[1]; let last = 0;
