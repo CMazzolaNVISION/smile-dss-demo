@@ -464,13 +464,15 @@
     .is-demo { border-color: color-mix(in srgb, var(--ld-2, #0CC4BA) 70%, var(--border)) !important;
                box-shadow: 0 0 0 1px color-mix(in srgb, var(--ld-2, #0CC4BA) 35%, transparent),
                            0 6px 18px -10px color-mix(in srgb, var(--ld-1, #1C9FFF) 70%, transparent); }
-    /* ---------- Method badges of the Analytics cards: Clinical rules / Statistics / ML (H2) ---------- */
+    /* ---------- Method badges of the dashboards: Descriptive / Model-based / Statistics / ML (H2) ---------- */
     .method-badge { display: inline-flex; align-items: center; padding: .08rem .45rem; border-radius: .35rem;
                     font-size: .68rem; font-weight: 700; letter-spacing: .04em; line-height: 1.4; white-space: nowrap;
                     vertical-align: middle; cursor: help; }
     .method-badges { display: inline-flex; gap: .3rem; flex-wrap: wrap; vertical-align: middle; }
-    .method-badge--clinical { background: color-mix(in srgb, #009E73 15%, transparent); color: var(--text);
-                              border: 1px solid #009E73; }
+    .method-badge--descriptive { background: color-mix(in srgb, #009E73 15%, transparent); color: var(--text);
+                                 border: 1px solid #009E73; }
+    .method-badge--model { background: color-mix(in srgb, #8C6D3F 15%, transparent); color: var(--text);
+                           border: 1px solid #8C6D3F; }
     .method-badge--stats { background: color-mix(in srgb, #56B4E9 15%, transparent); color: var(--text);
                            border: 1px solid #56B4E9; }
     .method-badge--ml { background: color-mix(in srgb, #CC79A7 15%, transparent); color: var(--text);
@@ -499,6 +501,10 @@
     @media (max-width: 900px) { .title-bar { grid-template-columns: minmax(0, 1fr); }
                                 .title-bar__right { justify-content: center; } }
     .page-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+    .page-toolbar .nav-warnings { margin-left: 0; }
+    .page-toolbar .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; justify-content: flex-end; }
+    .toolbar-cta:empty { display: none; }
+    .toolbar-cta .path-next__btn { padding: .55rem 1rem; font-size: .92rem; max-width: 34rem; box-shadow: 0 2px 8px rgba(0, 112, 79, .3); }
 
     /* ---------- Slider: the 4 slides of a dashboard (G2; templates/slider.html) ---------- */
     .slider { border: 1px solid var(--border); border-radius: .6rem; padding: .5rem .6rem; background: var(--surface-2); }
@@ -914,6 +920,8 @@
           i = (k + slides.length) % slides.length;
           slides.forEach((s, j) => { s.hidden = j !== i; });
           dots.forEach((d, j) => d.setAttribute("aria-current", String(j === i)));
+          const count = slider.querySelector("[data-slider-count]");
+          if (count) count.textContent = `${i + 1} of ${slides.length}`;
         }
         slider.querySelector("[data-slider-prev]")?.addEventListener("click", () => show(i - 1));
         slider.querySelector("[data-slider-next]")?.addEventListener("click", () => show(i + 1));
@@ -1064,6 +1072,19 @@
       }).catch((err) => alert("The PDF could not be made: " + String(err.message || err).slice(0, 300)))
         .finally(() => btn.removeAttribute("aria-busy"));
     });
+  </script>
+  <script>
+    // Keep-alive: while this page is open it pings the local DSS every few seconds. run_dss.py stops the program
+    // (and so closes its window) a few seconds after the pings stop, i.e. when the browser tab/window is closed.
+    // Page navigation inside the DSS pauses pings only briefly, so it does not trigger a shutdown.
+    (function () {
+      var ping = function () {
+        try { fetch("/__alive", { method: "GET", cache: "no-store", credentials: "same-origin", keepalive: true }); }
+        catch (e) { /* ignore: the server may be stopping */ }
+      };
+      ping();
+      setInterval(ping, 3000);
+    })();
   </script>
 
 <script id="demo-router">

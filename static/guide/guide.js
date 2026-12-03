@@ -188,37 +188,53 @@
     else runPageTour();
   });
 
-  // ------------------------------------------------------------------ clinical path buttons
+  // ------------------------------------------------------------------ clinical path button (green "Click here")
+  // ONE green button, in the top toolbar next to "Back to main dashboard" (templates: [data-path-slot]). It is the
+  // thread through the dashboard: on each tab it points to the next tab, and on the last tab to the next dashboard.
+  // It follows the tab the user is on. Without a slot (an old template) it falls back to one button per tab panel.
+  function makeCta(text, onClick, href) {
+    const a = document.createElement(href ? "a" : "button");
+    a.className = "path-next__btn";
+    if (href) { a.href = href; } else { a.type = "button"; a.onclick = onClick; }
+    a.innerHTML = `<span>${text}</span><span class="path-next__arrow" aria-hidden="true">\u2192</span>`;
+    return a;
+  }
   function pathButtons() {
     const P = G.path;
     if (!P) return;
+    const slot = document.querySelector("[data-path-slot]");
     const bar = document.querySelector("[data-tabs]");
     const tabs = bar ? [...bar.querySelectorAll("[data-tab]")].map((b) => b.dataset.tab) : [];
     const panels = tabs.map((k) => document.querySelector(`[data-tab-panel="${CSS.escape(k)}"]`));
-    function button(text, onClick, href) {
-      const wrap = document.createElement("div");
-      wrap.className = "path-next";
-      const a = document.createElement(href ? "a" : "button");
-      a.className = "path-next__btn";
-      if (href) a.href = href; else { a.type = "button"; a.onclick = onClick; }
-      a.innerHTML = `<span>${text}</span><span class="path-next__arrow" aria-hidden="true">→</span>`;
-      wrap.append(a);
-      return wrap;
-    }
-    if (!tabs.length || panels.some((p) => !p)) {
-      const content = document.querySelector(".container");
-      if (content) content.append(button(P.after.text, null, P.after.url));
+    const hasTabs = tabs.length && panels.every((p) => p);
+
+    if (slot) {                                              // the single toolbar button (the new place)
+      const render = () => {
+        slot.textContent = "";
+        if (!hasTabs) { slot.append(makeCta(P.after.text, null, P.after.url)); return; }
+        let i = panels.findIndex((p) => !p.hasAttribute("hidden"));
+        if (i < 0) i = 0;
+        const nextKey = tabs[i + 1];
+        slot.append(nextKey
+          ? makeCta(P.tabs[nextKey] || P.default, () => { openTab(nextKey); render();
+              bar.scrollIntoView({ block: "start", behavior: "smooth" }); })
+          : makeCta(P.after.text, null, P.after.url));
+      };
+      render();
+      if (hasTabs && bar) bar.addEventListener("click", (e) => {
+        if (e.target.closest("[data-tab]")) setTimeout(render, 0);   // follow a tab the user clicks
+      });
       return;
     }
+    // fallback: no slot -> one button at the end of each tab panel (old behaviour)
+    function wrapped(text, onClick, href) { const w = document.createElement("div"); w.className = "path-next";
+      w.append(makeCta(text, onClick, href)); return w; }
+    if (!hasTabs) { const c = document.querySelector(".container"); if (c) c.append(wrapped(P.after.text, null, P.after.url)); return; }
     tabs.forEach((k, i) => {
       const nextKey = tabs[i + 1];
-      const el = nextKey
-        ? button(P.tabs[nextKey] || P.default, () => {
-            openTab(nextKey);
-            bar.scrollIntoView({ block: "start", behavior: "smooth" });
-          })
-        : button(P.after.text, null, P.after.url);
-      panels[i].append(el);
+      panels[i].append(nextKey
+        ? wrapped(P.tabs[nextKey] || P.default, () => { openTab(nextKey); bar.scrollIntoView({ block: "start", behavior: "smooth" }); })
+        : wrapped(P.after.text, null, P.after.url));
     });
   }
 
@@ -230,7 +246,16 @@
     }
     if (btn) btn.addEventListener("click", () => { store("dss-guide-seen-" + G.page, "1"); btn.classList.remove("is-new"); });
     const state = read(KEY);
-    if (!state && G.onboarding && G.onboarding.length) setTimeout(runOnboarding, 400);
+    if (!state && G.onboarding && G.onboarding.length) { setTimeout(runOnboarding, 400); return; }
+    // The per-dashboard tour is the most informative one, so the FIRST of the six dashboards the user opens starts
+    // its tour by itself (once, remembered in localStorage). Later dashboards only pulse the "Guided tour" button.
+    const DASH = "dss-guide-dash-auto";
+    if (btn && G.tour && G.tour.length && G.page !== "ui" && !read(DASH)) {
+      store(DASH, "1");
+      store("dss-guide-seen-" + G.page, "1");
+      if (btn.classList) btn.classList.remove("is-new");
+      setTimeout(runPageTour, 500);
+    }
   }
   if (document.readyState === "complete") init();
   else window.addEventListener("load", init);
